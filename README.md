@@ -22,7 +22,8 @@ ai-skills/
 │   ├── notes-create-template/     # 技能 2: 学习笔记与大纲架构师
 │   ├── notes-optimize/            # 技能 3: Obsidian & RAG 笔记优化专家
 │   ├── deconstruct/               # 技能 4: 信息解构与脱水阅读器
-│   └── deconstruct-interview/     # 技能 5: 面试问题解构器
+│   ├── deconstruct-interview/     # 技能 5: 面试问题解构器
+│   └── bitwarden-credentials/     # 技能 6: Bitwarden 凭据安全检索与脱敏专家
 └── workspaces/                    # 技能开发与测试工作区（包含运行产物及评测数据）
     ├── agents-init/               # agents-init 评测与开发工作目录
     ├── deconstruct/               # deconstruct 评测与开发工作目录
@@ -57,6 +58,11 @@ ai-skills/
 *   **核心功能**：输入任何维度的面试题，从技术背景与底层原理、10分制量化回答评估体系、面试官深层目的及问题复杂度 4 个模块对其进行系统化、深度的拆解。
 *   **内置方法**：建立包含明确得分点与扣分项的 10 分制评分表格，剖析初中级与专家级候选人回答的区分度，自动引入 Mermaid 展示其底层工作机制。
 *   **适用场景**：面试官建立标准化面试题评估模型时，或求职候选人需要对高频及复杂技术/行为面试题进行无死角演练复习时。
+
+### 6. [bitwarden-credentials](skills/bitwarden-credentials/README.md) (Bitwarden 凭据安全检索与脱敏专家)
+*   **核心功能**：在进行 API 调用、部署或任何需身份认证的自动化任务时，优先自动检索 Bitwarden (`bw`) 密码库中的凭据，并进行上下文脱敏。
+*   **内置方法**：遵循凭据检索优先原则，自动管理 `BW_SESSION`，通过管道及子进程变量注入密文，坚决不向终端日志或对话上下文暴露敏感信息。
+*   **适用场景**：需要自动化 Agent 进行凭据检索、API 密钥安全注入以及免频繁打扰用户的身份认证场景。
 
 ---
 
