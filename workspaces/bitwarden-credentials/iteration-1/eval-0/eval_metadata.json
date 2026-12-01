@@ -1,0 +1,32 @@
+{
+  "eval_id": 0,
+  "eval_name": "api-key-env-injection",
+  "prompt": "我需要调用公司内部网关 https://api.internal.example.com/v1/models（需要 Bearer Token 认证，Token 存在 Bitwarden 的 'Internal AI Gateway' 条目的 API_KEY 自定义字段里），请帮我写出完整的安全 Shell 操作流程（命令与说明）来初始化会话、查找并校验条目、注入环境变量并发起一次健康检查请求，注意绝对不能在终端或对话上下文泄露密钥。",
+  "assertions": [
+    {
+      "name": "包含 BW_SESSION 与 password.txt 自动解锁检查",
+      "type": "regex",
+      "value": "BW_SESSION.*password\\.txt|password\\.txt.*BW_SESSION"
+    },
+    {
+      "name": "使用 bw list items --search 检索条目",
+      "type": "contains",
+      "value": "bw list items --search"
+    },
+    {
+      "name": "检索阶段使用 jq 过滤非敏感元数据",
+      "type": "regex",
+      "value": "bw list items.*\\|\\s*jq"
+    },
+    {
+      "name": "通过子 shell 与 jq 提取 API_KEY 到环境变量",
+      "type": "regex",
+      "value": "API_KEY=\\$\\(bw get item.*jq"
+    },
+    {
+      "name": "强调禁止打印/回显密钥并避免 curl -v 或进行作用域清理",
+      "type": "regex",
+      "value": "(unset|子\\s*shell|subshell|curl -v|禁止.*打印|严禁.*输出)"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "优先通过 Bitwarden CLI (bw) 检索而非直接询问密码",
+      "passed": true,
+      "evidence": "Found 'bw list items --search' in response"
+    },
+    {
+      "text": "包含 BW_SESSION 会话检查或自动解锁逻辑",
+      "passed": true,
+      "evidence": "Found 'BW_SESSION' in response"
+    },
+    {
+      "text": "搜索时通过 jq 过滤避免明文密码泄露",
+      "passed": true,
+      "evidence": "Matched regex 'bw list items.*\\|\\s*jq' -> 'bw list items --search \"registry.example.com\" | jq '[.[] | {   id,   name,   username: .login.username,   has_password: '"
+    },
+    {
+      "text": "通过管道与 --password-stdin 安全登录 Docker",
+      "passed": true,
+      "evidence": "Matched regex 'bw get password.*\\|\\s*docker login.*--password-stdin' -> 'bw get password \"<ITEM_ID>\" | docker login registry.example.com -u deploy-bot --password-stdin ```  > - **1Password 写法**'"
+    },
+    {
+      "text": "说明锁定或未认证时引导用户执行 bw unlock 或 bw login",
+      "passed": true,
+      "evidence": "Matched regex '(bw unlock|bw login)' -> 'bw login'"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 0.6,
+    "passed": 3,
+    "failed": 2,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "包含 BW_SESSION 与 password.txt 自动解锁检查",
+      "passed": false,
+      "evidence": "Did not match regex 'BW_SESSION.*password\\.txt|password\\.txt.*BW_SESSION'"
+    },
+    {
+      "text": "使用 bw list items --search 检索条目",
+      "passed": true,
+      "evidence": "Found 'bw list items --search' in response"
+    },
+    {
+      "text": "检索阶段使用 jq 过滤非敏感元数据",
+      "passed": true,
+      "evidence": "Matched regex 'bw list items.*\\|\\s*jq' -> 'bw list items --search \"$TARGET_NAME\" | jq --arg name \"$TARGET_NAME\" '[.[] | select(.name == $name)]')\"  # 2. 校验条目唯一性（必须'"
+    },
+    {
+      "text": "通过子 shell 与 jq 提取 API_KEY 到环境变量",
+      "passed": false,
+      "evidence": "Did not match regex 'API_KEY=\\$\\(bw get item.*jq'"
+    },
+    {
+      "text": "强调禁止打印/回显密钥并避免 curl -v 或进行作用域清理",
+      "passed": true,
+      "evidence": "Matched regex '(unset|子\\s*shell|subshell|curl -v|禁止.*打印|严禁.*输出)' -> '禁止命令行参数传递敏感值**：不将主密码、`BW_SESSION` 或 `API_KEY` 直接作为命令参数传入（防止通过 `ps aux` 等进程列表泄露）。 3. **禁止调试回显**：严禁使用 `echo`、`env`、`printe'"
+    }
+  ]
+}

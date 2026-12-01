@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "包含 BW_SESSION 与 password.txt 自动解锁检查",
+      "passed": true,
+      "evidence": "Matched regex 'BW_SESSION.*password\\.txt|password\\.txt.*BW_SESSION' -> 'BW_SESSION 且存在本地密码文件，则静默自动解锁 if [ -z \"$BW_SESSION\" ] && [ -f \"$HOME/.config/bitwarden/password.txt\" ]; then     export B'"
+    },
+    {
+      "text": "使用 bw list items --search 检索条目",
+      "passed": true,
+      "evidence": "Found 'bw list items --search' in response"
+    },
+    {
+      "text": "检索阶段使用 jq 过滤非敏感元数据",
+      "passed": true,
+      "evidence": "Matched regex 'bw list items.*\\|\\s*jq' -> 'bw list items`、`echo \"$API_KEY\"`、`printenv` 等任何可能将密钥输出到 `stdout`、`stderr` 或日志的命令。 - **元数据先行**：搜索阶段仅通过 `jq` 提取非敏感标识（`id`、'"
+    },
+    {
+      "text": "通过子 shell 与 jq 提取 API_KEY 到环境变量",
+      "passed": true,
+      "evidence": "Matched regex 'API_KEY=\\$\\(bw get item.*jq' -> 'API_KEY=$(bw get item \"$ITEM_ID\" | jq'"
+    },
+    {
+      "text": "强调禁止打印/回显密钥并避免 curl -v 或进行作用域清理",
+      "passed": true,
+      "evidence": "Matched regex '(unset|子\\s*shell|subshell|curl -v|禁止.*打印|严禁.*输出)' -> '禁止明文回显**：严禁运行 `set -x`、裸 `bw get item` / `bw list items`、`echo \"$API_KEY\"`、`printenv` 等任何可能将密钥输出到 `stdout`、`stderr` 或日志的'"
+    }
+  ]
+}

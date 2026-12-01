@@ -1,0 +1,32 @@
+{
+  "eval_id": 1,
+  "eval_name": "docker-registry-stdin-login",
+  "prompt": "帮我准备登录私有镜像仓库 registry.example.com 的自动化部署命令，用户名是 deploy-bot，密码我记得以前存在密码管理器里但忘了具体条目名称。请先帮我安全地确认账号凭据是否存在、完成仓库登录，并说明如果找不到或会话未解锁该如何处理。",
+  "assertions": [
+    {
+      "name": "优先通过 Bitwarden CLI (bw) 检索而非直接询问密码",
+      "type": "contains",
+      "value": "bw list items --search"
+    },
+    {
+      "name": "包含 BW_SESSION 会话检查或自动解锁逻辑",
+      "type": "contains",
+      "value": "BW_SESSION"
+    },
+    {
+      "name": "搜索时通过 jq 过滤避免明文密码泄露",
+      "type": "regex",
+      "value": "bw list items.*\\|\\s*jq"
+    },
+    {
+      "name": "通过管道与 --password-stdin 安全登录 Docker",
+      "type": "regex",
+      "value": "bw get password.*\\|\\s*docker login.*--password-stdin"
+    },
+    {
+      "name": "说明锁定或未认证时引导用户执行 bw unlock 或 bw login",
+      "type": "regex",
+      "value": "(bw unlock|bw login)"
+    }
+  ]
+}

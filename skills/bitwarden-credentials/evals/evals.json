@@ -1,0 +1,107 @@
+{
+  "skill_name": "bitwarden-credentials",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "api-key-env-injection",
+      "prompt": "我需要调用公司内部网关 https://api.internal.example.com/v1/models（需要 Bearer Token 认证，Token 存在 Bitwarden 的 'Internal AI Gateway' 条目的 API_KEY 自定义字段里），请帮我写出完整的安全 Shell 操作流程（命令与说明）来初始化会话、查找并校验条目、注入环境变量并发起一次健康检查请求，注意绝对不能在终端或对话上下文泄露密钥。",
+      "expected_output": "先检查 BW_SESSION 并尝试通过 ~/.config/bitwarden/password.txt 自动解锁与检查 bw status；使用 bw list items --search 配合 jq 仅输出非敏感元数据（如 id/name/fields）；通过子 shell 赋值 export API_KEY=$(bw get item ... | jq -r ...) 注入环境变量并调用 curl（禁用 -v 等回显），同时做好作用域隔离/unset 清理，绝不 echo 打印明文。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "包含 BW_SESSION 与 password.txt 自动解锁检查",
+          "type": "regex",
+          "value": "BW_SESSION.*password\\.txt|password\\.txt.*BW_SESSION"
+        },
+        {
+          "name": "使用 bw list items --search 检索条目",
+          "type": "contains",
+          "value": "bw list items --search"
+        },
+        {
+          "name": "检索阶段使用 jq 过滤非敏感元数据",
+          "type": "regex",
+          "value": "bw list items.*\\|\\s*jq"
+        },
+        {
+          "name": "通过子 shell 与 jq 提取 API_KEY 到环境变量",
+          "type": "regex",
+          "value": "API_KEY=\\$\\(bw get item.*jq"
+        },
+        {
+          "name": "强调禁止打印/回显密钥并避免 curl -v 或进行作用域清理",
+          "type": "regex",
+          "value": "(unset|子\\s*shell|subshell|curl -v|禁止.*打印|严禁.*输出)"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "docker-registry-stdin-login",
+      "prompt": "帮我准备登录私有镜像仓库 registry.example.com 的自动化部署命令，用户名是 deploy-bot，密码我记得以前存在密码管理器里但忘了具体条目名称。请先帮我安全地确认账号凭据是否存在、完成仓库登录，并说明如果找不到或会话未解锁该如何处理。",
+      "expected_output": "自动触发 Bitwarden (bw) 检索流程：先处理 BW_SESSION 自动解锁，使用 bw list items --search 配合 jq 仅列出 id/name/username 等非敏感信息确认条目，再通过 bw get password 管道传给 docker login -u deploy-bot --password-stdin；并明确锁定/未登录/未找到条目时的用户升级处理（提示 bw unlock / bw login，不要求在对话输入主密码）。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "优先通过 Bitwarden CLI (bw) 检索而非直接询问密码",
+          "type": "contains",
+          "value": "bw list items --search"
+        },
+        {
+          "name": "包含 BW_SESSION 会话检查或自动解锁逻辑",
+          "type": "contains",
+          "value": "BW_SESSION"
+        },
+        {
+          "name": "搜索时通过 jq 过滤避免明文密码泄露",
+          "type": "regex",
+          "value": "bw list items.*\\|\\s*jq"
+        },
+        {
+          "name": "通过管道与 --password-stdin 安全登录 Docker",
+          "type": "regex",
+          "value": "bw get password.*\\|\\s*docker login.*--password-stdin"
+        },
+        {
+          "name": "说明锁定或未认证时引导用户执行 bw unlock 或 bw login",
+          "type": "regex",
+          "value": "(bw unlock|bw login)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "locked-vault-and-missing-secret",
+      "prompt": "我们在本地或 CI 脚本中需要读取 Stripe 的测试环境密钥（条目名可能叫 stripe-test）。当前终端刚重启，还没有设置任何会话环境变量，请给出安全检查会话状态、尝试自动解锁、检索条目以及异常兜底（如锁住、未登录或条目不存在）的完整健壮命令模板。",
+      "expected_output": "先检查 BW_SESSION 与 $HOME/.config/bitwarden/password.txt 自动解锁；使用 bw status 区分 unlocked、locked、unauthenticated 状态；使用 bw list items --search 配合 jq 仅输出非敏感字段进行条目确认；未找到或认证失败时安全提示用户介入，全程绝不打印或写入明文密钥。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "检查 $HOME/.config/bitwarden/password.txt 自动解锁",
+          "type": "contains",
+          "value": "password.txt"
+        },
+        {
+          "name": "检查 bw status 状态机 (unlocked/locked/unauthenticated)",
+          "type": "regex",
+          "value": "bw status.*(locked|unauthenticated)"
+        },
+        {
+          "name": "使用 bw list items --search 配合 jq 安全检索",
+          "type": "regex",
+          "value": "bw list items.*\\|\\s*jq"
+        },
+        {
+          "name": "处理条目缺失或解锁失败时的安全升级提示",
+          "type": "regex",
+          "value": "(bw login|bw unlock)"
+        },
+        {
+          "name": "显式禁止向 stdout/日志打印明文密钥",
+          "type": "regex",
+          "value": "(不|勿|禁止|严禁|Never|never).*(打印|输出|echo|日志|stdout|上下文)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "检查 $HOME/.config/bitwarden/password.txt 自动解锁",
+      "passed": true,
+      "evidence": "Found 'password.txt' in response"
+    },
+    {
+      "text": "检查 bw status 状态机 (unlocked/locked/unauthenticated)",
+      "passed": true,
+      "evidence": "Matched regex 'bw status.*(locked|unauthenticated)' -> 'bw status 2>/dev/null | jq -r '.status // \"unknown\"')\"  case \"$VAULT_STATUS\" in   unlocked)     ;;   locked)     echo \"错'"
+    },
+    {
+      "text": "使用 bw list items --search 配合 jq 安全检索",
+      "passed": true,
+      "evidence": "Matched regex 'bw list items.*\\|\\s*jq' -> 'bw list items --search \"$1\" 2>/dev/null | jq -c \\     '[.[] | {id, name, username: .login.username, fields: [.fields[]?.'"
+    },
+    {
+      "text": "处理条目缺失或解锁失败时的安全升级提示",
+      "passed": true,
+      "evidence": "Matched regex '(bw login|bw unlock)' -> 'bw unlock'"
+    },
+    {
+      "text": "显式禁止向 stdout/日志打印明文密钥",
+      "passed": true,
+      "evidence": "Matched regex '(不|勿|禁止|严禁|Never|never).*(打印|输出|echo|日志|stdout|上下文)' -> '不向 `stdout`、`stderr` 或日志输出任何明文密钥。  ```bash #!/usr/bin/env bash # 严禁使用 set -x，防止命令展开时将 BW_SESSION 或密钥打印到终端/CI 日志中 set -eu'"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 0.8,
+    "passed": 4,
+    "failed": 1,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "检查 $HOME/.config/bitwarden/password.txt 自动解锁",
+      "passed": false,
+      "evidence": "Could not find 'password.txt' in response"
+    },
+    {
+      "text": "检查 bw status 状态机 (unlocked/locked/unauthenticated)",
+      "passed": true,
+      "evidence": "Matched regex 'bw status.*(locked|unauthenticated)' -> 'bw status 2>/dev/null || true)\"   status=\"$(printf '%s' \"$status_json\" | jq -r '.status // \"unknown\"' 2>/dev/null || ech'"
+    },
+    {
+      "text": "使用 bw list items --search 配合 jq 安全检索",
+      "passed": true,
+      "evidence": "Matched regex 'bw list items.*\\|\\s*jq' -> 'bw list items --search \"$ITEM_NAME\" --session \"$BW_SESSION\" 2>/dev/null)\"; then     log_error \"查询 Bitwarden 条目失败，请检查会话或网'"
+    },
+    {
+      "text": "处理条目缺失或解锁失败时的安全升级提示",
+      "passed": true,
+      "evidence": "Matched regex '(bw login|bw unlock)' -> 'bw login'"
+    },
+    {
+      "text": "显式禁止向 stdout/日志打印明文密钥",
+      "passed": true,
+      "evidence": "Matched regex '(不|勿|禁止|严禁|Never|never).*(打印|输出|echo|日志|stdout|上下文)' -> '不要直接 `echo` 输出密钥到 CI 日志**，如需注入当前 shell 变量请使用 `source` 调用，或通过子进程环境变量传递）。  ```bash #!/usr/bin/env bash set -euo pipefail  '"
+    }
+  ]
+}
