@@ -1,0 +1,32 @@
+{
+  "eval_id": 0,
+  "eval_name": "metric-archetype-ltv-cac",
+  "prompt": "我刚做独立 SaaS 产品，老听投资人和同行聊 LTV/CAC，到底什么是 LTV/CAC？我该怎么向 AI 提问才不会被表面概念忽悠？",
+  "assertions": [
+    {
+      "name": "包含 3 个潜在意图分支与主意图锁定",
+      "type": "regex",
+      "value": "(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)"
+    },
+    {
+      "name": "准确路由至 Archetype A 量化指标与 Goodhart 方法论",
+      "type": "regex",
+      "value": "(Archetype A|量化指标与账本模型).*(Goodhart|Econometric)"
+    },
+    {
+      "name": "包含 3 条直问盲区诊断 (Blind-Spot Diagnosis)",
+      "type": "regex",
+      "value": "(Blind-Spot|直问盲区诊断)"
+    },
+    {
+      "name": "包含 D1 至 D5 专属五维追问矩阵表格",
+      "type": "regex",
+      "value": "(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)"
+    },
+    {
+      "name": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+      "type": "regex",
+      "value": "(?=.*5W3H)(?=.*```)"
+    }
+  ]
+}

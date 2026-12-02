@@ -1,0 +1,32 @@
+{
+  "eval_id": 1,
+  "eval_name": "tech-system-archetype-kafka",
+  "prompt": "什么是 Kafka？公司后端天天聊消息队列和削峰填谷，我是刚转全栈的程序员，帮我把这个问题升级成一套科学的追问清单和可以直接发给 AI 的高精 Prompt。",
+  "assertions": [
+    {
+      "name": "包含 3 个潜在意图分支解码",
+      "type": "regex",
+      "value": "(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)"
+    },
+    {
+      "name": "准确路由至 Archetype B 技术架构与 First-Principles/CAP 方法论",
+      "type": "regex",
+      "value": "(Archetype B|技术组件与系统架构).*(First-Principles|CAP)"
+    },
+    {
+      "name": "包含直问盲区诊断板块",
+      "type": "regex",
+      "value": "(Blind-Spot|直问盲区诊断)"
+    },
+    {
+      "name": "包含 D1 至 D5 专属五维追问矩阵表格",
+      "type": "regex",
+      "value": "(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)"
+    },
+    {
+      "name": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+      "type": "regex",
+      "value": "(?=.*5W3H)(?=.*```)"
+    }
+  ]
+}

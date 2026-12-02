@@ -1,0 +1,32 @@
+{
+  "eval_id": 2,
+  "eval_name": "troubleshooting-archetype-retention-drop",
+  "prompt": "为什么我们小程序上周的次日留存率突然掉了一半？我是刚接手增长的运营新人，完全不知道从哪开始问 AI，帮我梳理一套科学排障提问框架。",
+  "assertions": [
+    {
+      "name": "包含 3 个潜在意图分支解码",
+      "type": "regex",
+      "value": "(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)"
+    },
+    {
+      "name": "准确路由至 Archetype E 归因诊断与 MECE Hypothesis Tree 方法论",
+      "type": "regex",
+      "value": "(Archetype E|归因诊断与排障解惑).*(MECE Hypothesis Tree|Falsification)"
+    },
+    {
+      "name": "包含直问盲区诊断板块",
+      "type": "regex",
+      "value": "(Blind-Spot|直问盲区诊断)"
+    },
+    {
+      "name": "包含 D1 至 D5 专属五维追问矩阵表格",
+      "type": "regex",
+      "value": "(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)"
+    },
+    {
+      "name": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+      "type": "regex",
+      "value": "(?=.*5W3H)(?=.*```)"
+    }
+  ]
+}

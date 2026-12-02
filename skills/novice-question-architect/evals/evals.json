@@ -1,0 +1,107 @@
+{
+  "skill_name": "novice-question-architect",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "metric-archetype-ltv-cac",
+      "prompt": "我刚做独立 SaaS 产品，老听投资人和同行聊 LTV/CAC，到底什么是 LTV/CAC？我该怎么向 AI 提问才不会被表面概念忽悠？",
+      "expected_output": "严格按照 5 大 Output Contract 模块输出：1) 解码 3 个潜在意图分支并精确路由到 Archetype A (Quantitative Metric & Financial Model / Goodhart's Econometric Anatomy)；2) 列出 3 条直问盲区诊断；3) 给出 D1-D5 专属追问矩阵表格；4) 给出 5W3H 上下文与意图切换器；5) 输出可直接复制的 Agent-Ready 高精 Prompt 代码块。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "包含 3 个潜在意图分支与主意图锁定",
+          "type": "regex",
+          "value": "(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)"
+        },
+        {
+          "name": "准确路由至 Archetype A 量化指标与 Goodhart 方法论",
+          "type": "regex",
+          "value": "(Archetype A|量化指标与账本模型).*(Goodhart|Econometric)"
+        },
+        {
+          "name": "包含 3 条直问盲区诊断 (Blind-Spot Diagnosis)",
+          "type": "regex",
+          "value": "(Blind-Spot|直问盲区诊断)"
+        },
+        {
+          "name": "包含 D1 至 D5 专属五维追问矩阵表格",
+          "type": "regex",
+          "value": "(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)"
+        },
+        {
+          "name": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+          "type": "regex",
+          "value": "(?=.*5W3H)(?=.*```)"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "tech-system-archetype-kafka",
+      "prompt": "什么是 Kafka？公司后端天天聊消息队列和削峰填谷，我是刚转全栈的程序员，帮我把这个问题升级成一套科学的追问清单和可以直接发给 AI 的高精 Prompt。",
+      "expected_output": "严格按照 5 大 Output Contract 模块输出：1) 解码 3 个潜在意图分支并精确路由到 Archetype B (Tech Component & System Architecture / First-Principles & CAP Trade-off Engineering)；2) 列出 3 条盲区诊断；3) 给出 D1-D5（Physical Bottleneck 到 Production Disasters）专属追问矩阵表格；4) 给出 5W3H 参数与意图切换器；5) 输出可复制的 Agent-Ready 高精 Prompt 代码块。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "包含 3 个潜在意图分支解码",
+          "type": "regex",
+          "value": "(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)"
+        },
+        {
+          "name": "准确路由至 Archetype B 技术架构与 First-Principles/CAP 方法论",
+          "type": "regex",
+          "value": "(Archetype B|技术组件与系统架构).*(First-Principles|CAP)"
+        },
+        {
+          "name": "包含直问盲区诊断板块",
+          "type": "regex",
+          "value": "(Blind-Spot|直问盲区诊断)"
+        },
+        {
+          "name": "包含 D1 至 D5 专属五维追问矩阵表格",
+          "type": "regex",
+          "value": "(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)"
+        },
+        {
+          "name": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+          "type": "regex",
+          "value": "(?=.*5W3H)(?=.*```)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "troubleshooting-archetype-retention-drop",
+      "prompt": "为什么我们小程序上周的次日留存率突然掉了一半？我是刚接手增长的运营新人，完全不知道从哪开始问 AI，帮我梳理一套科学排障提问框架。",
+      "expected_output": "严格按照 5 大 Output Contract 模块输出：1) 解码 3 个潜在意图分支并精确路由到 Archetype E (Troubleshooting & Root-Cause Diagnosis / MECE Hypothesis Tree & Falsification Triage)；2) 列出 3 条盲区诊断；3) 给出 D1-D5（Symptom Quantification 到 Containment & Prevention）专属追问矩阵表格；4) 给出 5W3H 参数与意图切换器；5) 输出可复制的 Agent-Ready 高精 Prompt 代码块。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "包含 3 个潜在意图分支解码",
+          "type": "regex",
+          "value": "(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)"
+        },
+        {
+          "name": "准确路由至 Archetype E 归因诊断与 MECE Hypothesis Tree 方法论",
+          "type": "regex",
+          "value": "(Archetype E|归因诊断与排障解惑).*(MECE Hypothesis Tree|Falsification)"
+        },
+        {
+          "name": "包含直问盲区诊断板块",
+          "type": "regex",
+          "value": "(Blind-Spot|直问盲区诊断)"
+        },
+        {
+          "name": "包含 D1 至 D5 专属五维追问矩阵表格",
+          "type": "regex",
+          "value": "(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)"
+        },
+        {
+          "name": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+          "type": "regex",
+          "value": "(?=.*5W3H)(?=.*```)"
+        }
+      ]
+    }
+  ]
+}

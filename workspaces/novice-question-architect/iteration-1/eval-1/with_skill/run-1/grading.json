@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "包含 3 个潜在意图分支解码",
+      "passed": true,
+      "evidence": "Matched regex '(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)' -> '扫盲防坑]`（防御性认知 / 听懂行话）**：在日常站会、技术评审中，能听懂后端提到的“Topic、Partition、消费组、削峰填谷、积压”，不被玄学词汇唬住，并能准确判断需求评审时后端说“这里得上 Kafka”究竟是真实技术刚需还是过'"
+    },
+    {
+      "text": "准确路由至 Archetype B 技术架构与 First-Principles/CAP 方法论",
+      "passed": true,
+      "evidence": "Matched regex '(Archetype B|技术组件与系统架构).*(First-Principles|CAP)' -> 'Archetype B: Tech Component & System Architecture（技术组件与系统架构）**   - **加载方法论**：**First-Principles & CAP Trade-off Engineer'"
+    },
+    {
+      "text": "包含直问盲区诊断板块",
+      "passed": true,
+      "evidence": "Matched regex '(Blind-Spot|直问盲区诊断)' -> 'Blind-Spot'"
+    },
+    {
+      "text": "包含 D1 至 D5 专属五维追问矩阵表格",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)' -> ''"
+    },
+    {
+      "text": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*5W3H)(?=.*```)' -> ''"
+    }
+  ]
+}

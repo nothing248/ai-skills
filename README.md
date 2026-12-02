@@ -24,13 +24,15 @@ ai-skills/
 │   ├── deconstruct/               # 技能 4: 信息解构与脱水阅读器
 │   ├── deconstruct-interview/     # 技能 5: 面试问题解构器
 │   ├── bitwarden-credentials/     # 技能 6: Bitwarden 安全凭据检索与防泄露助手
-│   └── idea-to-execution/         # 技能 7: 从想法到落地的全生命周期架构师 (IDEA)
+│   ├── idea-to-execution/         # 技能 7: 从想法到落地的全生命周期架构师 (IDEA)
+│   └── novice-question-architect/ # 技能 8: 新手科学提问架构师 v2.0 (意图驱动与动态路由)
 └── workspaces/                    # 技能开发与测试工作区（包含运行产物及评测数据）
     ├── agents-init/               # agents-init 评测与开发工作目录
     ├── deconstruct/               # deconstruct 评测与开发工作目录
     ├── deconstruct-interview/     # deconstruct-interview 评测与开发工作目录
     ├── bitwarden-credentials/     # bitwarden-credentials 评测与开发工作目录
-    └── idea-to-execution/         # idea-to-execution 评测与开发工作目录
+    ├── idea-to-execution/         # idea-to-execution 评测与开发工作目录
+    └── novice-question-architect/ # novice-question-architect 评测与开发工作目录
 ```
 
 ---
@@ -71,6 +73,11 @@ ai-skills/
 *   **核心功能**：通过系统化的 7 阶段 33 项原子自问矩阵（灵感萌芽、市场可行性、竞品对标、战略 ROI、架构防崩盘、敏捷节奏、复盘演进），将模糊灵感打磨为可验证、可落地的项目蓝图。
 *   **内置方法**：坚持“不一次倾倒全部问题”的交互引导节奏，围绕**意义、输入、产出、实施方法、评估标准 + 领域实战示例**五维结构输出切实交付物（痛点原话表、生态位与 Wedge 矩阵、数据流与 SPOF Plan B、`<30 分钟` 每日任务）。
 *   **适用场景**：从零评估新产品点子真伪、寻找红海竞品差异化切入点（Wedge）、拆解 MVP 系统架构防烂尾，或规划每日敏捷执行节奏时。
+
+### 8. [novice-question-architect](skills/novice-question-architect/README.md) (新手科学提问架构师 v2.0)
+*   **核心功能**：通过“冰山意图解码器”与“五类问题动态路由（量化指标、技术系统、思维模型、实操策略、归因排障）”，将新手模糊粗糙的初级问题升级为直击领域本质的追问矩阵与可直接发给 Agent 的高精提示词。
+*   **内置方法**：先解码 `[A: 扫盲防坑]`、`[B: 实操落地]`、`[C: 进阶诊断]` 三重潜在意图，再匹配专属 5 维方法论（Goodhart 解剖、CAP 权衡、反形式主义SOP、逆向MVP决策树、MECE 假设树），严格按 5 段式契约交付盲区诊断、D1–D5 追问矩阵与 5W3H 意图切换器。
+*   **适用场景**：面对陌生领域不知从何问起（“什么是 X / 怎么学 X”）、或想把低效的自然语言提问编译为高密度 Agent 执行指令时。
 
 ---
 

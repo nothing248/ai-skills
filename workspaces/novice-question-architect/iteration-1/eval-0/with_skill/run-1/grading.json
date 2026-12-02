@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "包含 3 个潜在意图分支与主意图锁定",
+      "passed": true,
+      "evidence": "Matched regex '(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)' -> '扫盲防坑]`（Defensive / Literacy）**：听懂投资人和同行在谈论的真实商业逻辑，拆穿“表面比值好看但实际亏钱”的话术陷阱，建立对 SaaS 单位经济效益的底层判断力。   - **`[B: 实操落地]`（Executio'"
+    },
+    {
+      "text": "准确路由至 Archetype A 量化指标与 Goodhart 方法论",
+      "passed": true,
+      "evidence": "Matched regex '(Archetype A|量化指标与账本模型).*(Goodhart|Econometric)' -> 'Archetype A — Quantitative Metric & Financial Model（量化指标与账本模型）**。   - **匹配依据**：`LTV/CAC` 是典型的 SaaS 单位经济效益（Unit Economics'"
+    },
+    {
+      "text": "包含 3 条直问盲区诊断 (Blind-Spot Diagnosis)",
+      "passed": true,
+      "evidence": "Matched regex '(Blind-Spot|直问盲区诊断)' -> 'Blind-Spot'"
+    },
+    {
+      "text": "包含 D1 至 D5 专属五维追问矩阵表格",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)' -> ''"
+    },
+    {
+      "text": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*5W3H)(?=.*```)' -> ''"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "包含 3 个潜在意图分支解码",
+      "passed": true,
+      "evidence": "Matched regex '(扫盲防坑|Defensive).*(实操落地|Execution).*(进阶诊断|Diagnostic)' -> '扫盲防坑]` **口径与常识排雷**：快速搞懂次日留存率的计算边界、统计口径陷阱（如埋点失效/分母膨胀），避免拿着“假警报”或外行提问去向老板汇报。   * `[B: 实操落地]` **标准化排障 SOP**：作为新人，需要一份今天就能照着'"
+    },
+    {
+      "text": "准确路由至 Archetype E 归因诊断与 MECE Hypothesis Tree 方法论",
+      "passed": true,
+      "evidence": "Matched regex '(Archetype E|归因诊断与排障解惑).*(MECE Hypothesis Tree|Falsification)' -> 'Archetype E: Troubleshooting & Root-Cause Diagnosis（归因诊断与排障解惑）**   * **专属方法论**：**MECE Hypothesis Tree & Falsification Tr'"
+    },
+    {
+      "text": "包含直问盲区诊断板块",
+      "passed": true,
+      "evidence": "Matched regex '(Blind-Spot|直问盲区诊断)' -> '直问盲区诊断'"
+    },
+    {
+      "text": "包含 D1 至 D5 专属五维追问矩阵表格",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*D1)(?=.*D2)(?=.*D3)(?=.*D4)(?=.*D5)(?=.*\\|)' -> ''"
+    },
+    {
+      "text": "包含 5W3H 意图切换器与可复制的 Agent Prompt 代码块",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*5W3H)(?=.*```)' -> ''"
+    }
+  ]
+}
