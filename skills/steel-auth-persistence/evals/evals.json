@@ -1,0 +1,78 @@
+{
+  "skill_name": "steel-auth-persistence",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "interactive-login-proxy-extraction",
+      "prompt": "我需要开启一个 Steel 云端浏览器会话方便我扫码登录各大平台账号。请配置 30 分钟无操作超时，代理需要安全地从环境变量 STEEL_PROXY_URL 中读取（绝对不要在脚本明文写死密码），提供 Live 控制台链接并在登录完成后停止会话以刷新 Profile 凭证。",
+      "expected_output": "从 STEEL_PROXY_URL 读取代理参数拼装 --proxy，配置 --inactivity-timeout 1800000 与 --timeout 3600000，带上 --profile hermes --update-profile 启动会话；调用 steel browser live 输出链接；最后调用 steel browser stop 显式归档状态。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "包含 --profile hermes 与 --update-profile 参数",
+          "type": "regex",
+          "value": "--profile\\s+hermes.*--update-profile|--update-profile.*--profile\\s+hermes"
+        },
+        {
+          "name": "配置 extended inactivity timeout (1800000)",
+          "type": "contains",
+          "value": "--inactivity-timeout 1800000"
+        },
+        {
+          "name": "动态从 STEEL_PROXY_URL 读取代理而非明文硬编码",
+          "type": "contains",
+          "value": "STEEL_PROXY_URL"
+        },
+        {
+          "name": "生成并共享 Live 交互控制台链接",
+          "type": "contains",
+          "value": "steel browser live"
+        },
+        {
+          "name": "显式调用 steel browser stop 刷新归档 Profile 凭证",
+          "type": "contains",
+          "value": "steel browser stop"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "multi-platform-login-verification",
+      "prompt": "我已经完成了各大平台的登录，请帮我开启新会话，抽检验证 B站、微信公众号、抖音和小红书 4 个创作后台的登录状态是否依然有效。",
+      "expected_output": "使用 --profile hermes --update-profile 启动新测试会话，分别访问 B站 (member.bilibili.com)、微信公众号 (mp.weixin.qq.com)、抖音 (creator.douyin.com) 和小红书 (creator.xiaohongshu.com) 后台，断言页面 Title 与 URL 重定向，最后关闭测试会话。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "使用 --profile hermes 启动抽检会话",
+          "type": "contains",
+          "value": "--profile hermes"
+        },
+        {
+          "name": "覆盖 B站创作后台 URL 检查",
+          "type": "contains",
+          "value": "member.bilibili.com"
+        },
+        {
+          "name": "覆盖微信公众号后台 URL 检查",
+          "type": "contains",
+          "value": "mp.weixin.qq.com"
+        },
+        {
+          "name": "覆盖抖音创作者中心 URL 检查",
+          "type": "contains",
+          "value": "creator.douyin.com"
+        },
+        {
+          "name": "覆盖小红书创作服务平台 URL 检查",
+          "type": "contains",
+          "value": "creator.xiaohongshu.com"
+        },
+        {
+          "name": "断言 Title 或 URL 并关闭抽检会话",
+          "type": "regex",
+          "value": "(get title|get url).*steel.*stop|steel.*stop.*(get title|get url)"
+        }
+      ]
+    }
+  ]
+}

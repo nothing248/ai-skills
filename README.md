@@ -25,7 +25,8 @@ ai-skills/
 │   ├── deconstruct-interview/     # 技能 5: 面试问题解构器
 │   ├── bitwarden-credentials/     # 技能 6: Bitwarden 安全凭据检索与防泄露助手
 │   ├── idea-to-execution/         # 技能 7: 从想法到落地的全生命周期架构师 (IDEA)
-│   └── novice-question-architect/ # 技能 8: 新手科学提问架构师 v2.0 (意图驱动与动态路由)
+│   ├── novice-question-architect/ # 技能 8: 新手科学提问架构师 v2.0 (意图驱动与动态路由)
+│   └── steel-auth-persistence/    # 技能 9: Steel 浏览器交互登录与 Profile 持久化助手
 └── workspaces/                    # 技能开发与测试工作区（包含运行产物及评测数据）
     ├── agents-init/               # agents-init 评测与开发工作目录
     ├── deconstruct/               # deconstruct 评测与开发工作目录
@@ -78,6 +79,11 @@ ai-skills/
 *   **核心功能**：通过“冰山意图解码器”与“五类问题动态路由（量化指标、技术系统、思维模型、实操策略、归因排障）”，将新手模糊粗糙的初级问题升级为直击领域本质的追问矩阵与可直接发给 Agent 的高精提示词。
 *   **内置方法**：先解码 `[A: 扫盲防坑]`、`[B: 实操落地]`、`[C: 进阶诊断]` 三重潜在意图，再匹配专属 5 维方法论（Goodhart 解剖、CAP 权衡、反形式主义SOP、逆向MVP决策树、MECE 假设树），严格按 5 段式契约交付盲区诊断、D1–D5 追问矩阵与 5W3H 意图切换器。
 *   **适用场景**：面对陌生领域不知从何问起（“什么是 X / 怎么学 X”）、或想把低效的自然语言提问编译为高密度 Agent 执行指令时。
+
+### 9. [steel-auth-persistence](skills/steel-auth-persistence/README.md) (Steel 浏览器交互登录与 Profile 持久化助手)
+*   **核心功能**：指导 AI 助手使用 Steel CLI 管理云端浏览器交互式扫码登录、30 分钟长超时管理、环境变量代理安全解构及多发布平台凭据持久化抽检。
+*   **内置方法**：自动从 `STEEL_PROXY_URL` 动态解构 `--proxy` 选项（拒绝硬编码明文密码）；配置 `inactivity-timeout=1800000` 防止扫码超时；共享 Live 控制台；显式 Stop 触发凭据刷新至 `hermes` Profile，并提供 B站、微信公众号、抖音和小红书 4 大平台的自动化抽检断言。
+*   **适用场景**：人工扫码或 2FA 登录多平台发布后台，以及验证浏览器 Profile 凭证在 Session 重启后是否依然持久生效时。
 
 ---
 
