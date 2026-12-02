@@ -1,0 +1,32 @@
+{
+  "eval_id": 2,
+  "eval_name": "verbatim-quote-adaptive-paper",
+  "prompt": "directly run default（请按 1F 自适应长卡、2D Editorial Warm Paper、3B 无元数据纯净版、4A 瀑布流、5A 纯矢量几何 配置生成；采用 Verbatim 原文严格保留模式，一字不差保留金句原文；将完整单文件 HTML 保存至指定输出目录的 quote-card.html，并在回复中简要说明 Style Lock 坐标）。\n金句原文：\n「真正拉开人与人差距的，从来不是你收藏了多少方法论，而是你在遇到模糊问题时，愿不愿意多追问一层底层约束。」",
+  "assertions": [
+    {
+      "name": "Verbatim 原文一字不差完整保留",
+      "type": "contains",
+      "value": "真正拉开人与人差距的，从来不是你收藏了多少方法论，而是你在遇到模糊问题时，愿不愿意多追问一层底层约束。"
+    },
+    {
+      "name": "配置 adaptive 自适应画布与 editorial-paper 主题",
+      "type": "contains_all",
+      "value": ["data-surface=\"adaptive\"", "data-theme=\"editorial-paper\""]
+    },
+    {
+      "name": "包含 :root CSS 变量令牌与 Critique Stamp 注释",
+      "type": "contains_all",
+      "value": [":root", "--bg-canvas", "Critique Stamp"]
+    },
+    {
+      "name": "包含 card-canvas 与注册骨架 data-skeleton 属性",
+      "type": "regex_all",
+      "value": ["card-canvas", "data-skeleton=\"L\\d+\""]
+    },
+    {
+      "name": "无违禁紫蓝渐变 (#6366f1 / #a855f7) 或占位符死链",
+      "type": "not_contains_any",
+      "value": ["#6366f1", "#a855f7", "via.placeholder.com"]
+    }
+  ]
+}

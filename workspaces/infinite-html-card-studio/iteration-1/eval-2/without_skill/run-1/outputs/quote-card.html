@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quote Card · Editorial Warm Paper</title>
+  <style>
+    :root {
+      --bg-canvas: #ede8df;
+      --paper-surface: #faf6ee;
+      --paper-surface-alt: #f4eee3;
+      --paper-border: #dfd6c7;
+      --ink-primary: #24201b;
+      --ink-muted: #7a6f63;
+      --accent-warm: #b55d3d;
+      --accent-soft: #d8c7b2;
+      --shadow-paper: 0 24px 60px -18px rgba(45, 34, 20, 0.14),
+                      0 4px 14px -4px rgba(45, 34, 20, 0.06);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(255, 252, 246, 0.72) 0%, transparent 48%),
+        radial-gradient(circle at 82% 84%, rgba(214, 202, 184, 0.42) 0%, transparent 52%);
+      color: var(--ink-primary);
+      font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 32px);
+    }
+
+    /* 4A 瀑布流画布容器（单卡时自适应居中，多卡时自动分列瀑布流排布） */
+    .masonry-stage {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .masonry-flow {
+      column-count: 1;
+      column-gap: 28px;
+    }
+
+    .masonry-flow:has(.quote-card:nth-child(2)) {
+      column-count: 2;
+    }
+
+    @media (min-width: 960px) {
+      .masonry-flow:has(.quote-card:nth-child(3)) {
+        column-count: 3;
+      }
+    }
+
+    /* 1F 自适应长卡 + 2D Editorial Warm Paper */
+    .quote-card {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      break-inside: avoid;
+      background-color: var(--paper-surface);
+      border: 1px solid var(--paper-border);
+      border-radius: 6px;
+      box-shadow: var(--shadow-paper);
+      padding: clamp(36px, 6vw, 56px) clamp(28px, 5.5vw, 48px);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* 纸张微纹理叠加（纯 SVG 滤镜，零外部依赖） */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.28;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      z-index: 0;
+    }
+
+    /* 刊物内框发丝线 */
+    .editorial-frame {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid rgba(181, 93, 61, 0.28);
+      border-bottom: 1px solid rgba(36, 32, 27, 0.14);
+      padding: 36px 0 38px;
+    }
+
+    /* 5A 纯矢量几何：顶部深度约束层次徽记 */
+    .geo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .geo-strata {
+      width: 112px;
+      height: 32px;
+      display: block;
+    }
+
+    .geo-mark {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    /* 金句排版主体（3B 无元数据纯净版） */
+    .quote-body {
+      position: relative;
+      padding: 8px 0 12px;
+    }
+
+    .quote-text {
+      font-size: clamp(1.32rem, 2.7vw, 1.62rem);
+      line-height: 1.92;
+      letter-spacing: 0.03em;
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: justify;
+      text-justify: inter-ideograph;
+      word-break: break-word;
+    }
+
+    /* 5A 纯矢量几何：底部同心聚焦几何图腾 */
+    .geo-footer {
+      margin-top: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .geo-divider {
+      width: 100%;
+      height: 44px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main class="masonry-stage">
+    <section class="masonry-flow" aria-label="Quote Card Masonry">
+      <article class="quote-card" data-style-lock="1F-2D-3B-4A-5A">
+        <!-- 2D Warm Paper 纯矢量噪点纸纹 -->
+        <svg class="paper-grain" aria-hidden="true">
+          <filter id="warmPaperNoise">
+            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+            <feColorMatrix type="matrix" values="0 0 0 0 0.45
+                                                 0 0 0 0 0.38
+                                                 0 0 0 0 0.30
+                                                 0 0 0 0.14 0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#warmPaperNoise)" />
+        </svg>
+
+        <div class="editorial-frame">
+          <!-- 5A 纯矢量几何：上层结构装饰 -->
+          <div class="geo-header" aria-hidden="true">
+            <svg class="geo-strata" viewBox="0 0 112 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="0" y1="6" x2="88" y2="6" stroke="#24201B" stroke-opacity="0.22" stroke-width="1" />
+              <line x1="0" y1="16" x2="64" y2="16" stroke="#B55D3D" stroke-opacity="0.72" stroke-width="1.25" />
+              <line x1="0" y1="26" x2="40" y2="26" stroke="#24201B" stroke-opacity="0.45" stroke-width="1" />
+              <circle cx="96" cy="6" r="2.2" fill="#24201B" fill-opacity="0.32" />
+              <circle cx="72" cy="16" r="2.8" fill="#B55D3D" />
+              <circle cx="48" cy="26" r="2.2" fill="#24201B" fill-opacity="0.6" />
+            </svg>
+
+            <svg class="geo-mark" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="24" height="24" rx="12" stroke="#D8C7B2" stroke-width="1" />
+              <path d="M14 5.5L22.5 14L14 22.5L5.5 14L14 5.5Z" stroke="#B55D3D" stroke-width="1" />
+              <circle cx="14" cy="14" r="2.2" fill="#B55D3D" />
+            </svg>
+          </div>
+
+          <!-- 3B 无元数据纯净版 & Verbatim 原文严格保留 -->
+          <div class="quote-body">
+            <p class="quote-text">「真正拉开人与人差距的，从来不是你收藏了多少方法论，而是你在遇到模糊问题时，愿不愿意多追问一层底层约束。」</p>
+          </div>
+
+          <!-- 5A 纯矢量几何：下层探究与聚焦几何图形 -->
+          <div class="geo-footer" aria-hidden="true">
+            <svg class="geo-divider" viewBox="0 0 420 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="0" y1="22" x2="156" y2="22" stroke="#DFD6C7" stroke-width="1" />
+              <line x1="264" y1="22" x2="420" y2="22" stroke="#DFD6C7" stroke-width="1" />
+              <circle cx="210" cy="22" r="18" stroke="#D8C7B2" stroke-width="1" stroke-dasharray="2 3" />
+              <circle cx="210" cy="22" r="11" stroke="#B55D3D" stroke-opacity="0.7" stroke-width="1" />
+              <circle cx="210" cy="22" r="3" fill="#B55D3D" />
+              <line x1="210" y1="0" x2="210" y2="7" stroke="#24201B" stroke-opacity="0.28" stroke-width="1" />
+              <line x1="210" y1="37" x2="210" y2="44" stroke="#24201B" stroke-opacity="0.28" stroke-width="1" />
+            </svg>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

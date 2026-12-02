@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "infinite-html-card-studio", "runs": [{"id": "eval-0-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "\u5728\u4e3a\u60a8\u751f\u6210\u300c\u7a0b\u5e8f\u5458\u9632\u5185\u8017\u7684 3 \u4e2a\u4e60\u60ef\u300d\u5c0f\u7ea2\u4e66 HTML \u77e5\u8bc6\u5361\u7247\u524d\uff0c\u6211\u5df2\u6309\u5de5\u4f5c\u6d41\u5b8c\u6210\u5bbf\u4e3b\u73af\u5883\u81ea\u68c0\uff0c\u5e76\u9700\u8981\u4e0e\u60a8\u786e\u8ba4\u4e00\u7ec4\u6838\u5fc3\u89c6\u89c9\u51b3\u7b56\uff08\u786e\u8ba4\u540e\u5373\u53ef\u4e00\u6b21\u6027\u751f\u6210\u5b8c\u6574\u5355\u6587\u4ef6 HTML \u5de5\u4f5c\u53f0\u4e0e\u5361\u7247\uff09\u3002\n\n---\n\n### \u4e00\u3001\u5bbf\u4e3b\u73af\u5883\u9884\u68c0\u6d4b\u7ed3\u679c\uff08Environment Verification\uff09\n\n\u6211\u5df2\u5728\u5f53\u524d\u5de5\u4f5c\u533a\u68c0\u67e5\u4e86\u672c\u5730\u8fd0\u884c\u73af\u5883\uff1a\n\n- **[\u2713] Node.js**\uff1a`v24.19.0`\uff08\u6ee1\u8db3 `>= v18.0.0` \u8981\u6c42\uff09\n- **[\u2713] npm**\uff1a`11.17.0`\n- **[\u2717] Playwright & Chromium \u5bfc\u56fe\u5f15\u64ce**\uff1a\u5f53\u524d\u672a\u68c0\u6d4b\u5230\u672c\u5730 `playwright` \u4f9d\u8d56\u5305\u4e0e\u6d4f\u89c8\u5668\u5185\u6838\n\n**\u5b89\u88c5\u8bf4\u660e**\uff1a\n- \u5982\u679c\u60a8\u5e0c\u671b\u6211\u540e\u7eed**\u81ea\u52a8\u6279\u91cf\u5bfc\u51fa `2x` Retina \u9ad8\u6e05 PNG \u56fe\u7247**\uff08`1800\u00d72400 px`\uff09\uff0c\u9700\u8981\u60a8\u786e\u8ba4\u6388\u6743\u5728\u5f53\u524d\u76ee\u5f55\u6267\u884c\u4ee5\u4e0b\u547d\u4ee4\u8fdb\u884c\u5b89\u88c5\uff1a\n  ```bash\n  npm init -y && npm install playwright && npx playwright install chromium\n  ```\n- \u5982\u679c\u60a8\u53ea\u9700\u8981**\u5148\u751f\u6210\u5355\u6587\u4ef6 HTML \u5361\u7247\u5de5\u4f5c\u53f0**\u5728\u6d4f\u89c8\u5668\u4e2d\u9884\u89c8\u6216\u624b\u52a8\u5bfc\u51fa\uff0c\u4e5f\u53ef\u4ee5\u6682\u4e0d\u5b89\u88c5\u4f9d\u8d56\u3002\n\n---\n\n### \u4e8c\u3001\u6838\u5fc3\u89c6\u89c9\u914d\u7f6e\u786e\u8ba4\uff085 Decisions Form\uff09\n\n\u5728\u751f\u6210 HTML \u4ee3\u7801\u524d\uff0c\u8bf7\u786e\u8ba4\u4ee5\u4e0b 5 \u4e2a\u914d\u7f6e\u9879\uff08\u6211\u5df2\u7ed3\u5408\u60a8\u300c\u53d1\u5c0f\u7ea2\u4e66 + \u7a0b\u5e8f\u5458\u9632\u5185\u8017\u6280\u672f\u7b14\u8bb0\u300d\u7684\u573a\u666f\u7ed9\u51fa\u63a8\u8350\u6807\u6ce8\uff09\uff1a\n\n#### 1. Decision 1: Canvas Surface\uff08\u753b\u5e03\u5c3a\u5bf8\u9009\u62e9\uff09\n\u51b3\u5b9a\u6bcf\u5f20\u5361\u7247\u7684\u753b\u5e45\u6bd4\u4f8b\u4e0e\u6700\u7ec8\u5bfc\u51fa\u50cf\u7d20\u5c3a\u5bf8\u3002\n- **A. \u5c0f\u7ea2\u4e66 3:4 (`900\u00d71200 px`)** *(\u63a8\u8350 / \u9ed8\u8ba4 \u2014 \u5df2\u5339\u914d\u60a8\u7684\u201c\u53d1\u5c0f\u7ea2\u4e66\u201d\u9700\u6c42\uff0c\u7ad6\u5c4f\u6ed1\u5c4f\u5b8c\u8bfb\u7387\u6700\u9ad8\uff0c2x \u5bfc\u51fa\u4e3a `1800\u00d72400 px`)*\n- **B. \u670b\u53cb\u5708\u957f\u6d77\u62a5 9:16 (`1080\u00d71920 px`)** *(\u9002\u5408\u5fae\u4fe1\u670b\u53cb\u5708\u6545\u4e8b\u3001\u624b\u673a\u5168\u5c4f\u58c1\u7eb8\u5206\u4eab)*\n- **C. \u5fae\u4fe1/Instagram 1:1 \u65b9\u56fe (`1080\u00d71080 px`)** *(\u9002\u5408\u6b63\u65b9\u5f62\u5bab\u683c\u5c55\u793a\u3001\u64ad\u5ba2\u5355\u96c6\u5c01\u9762)*\n- **D. \u5fae\u4fe1\u516c\u4f17\u53f7\u9996\u56fe 21:9 (`2100\u00d7900 px`)** *(\u4e13\u4e3a\u516c\u4f17\u53f7\u8d85\u5bbd\u5934\u56fe\u88c1\u5207\u4f18\u5316)*\n- **E. Twitter/X \u6a2a\u7248\u5361\u7247 16:9 (`1200\u00d7675 px`)** *(\u9002\u5408\u6a2a\u5c4f\u793e\u4ea4\u5206\u4eab\uff0c\u907f\u514d\u4fe1\u606f\u6d41\u9884\u89c8\u88c1\u5207)*\n- **F. \u6d41\u5f0f\u81ea\u9002\u5e94\u957f\u5361 (`840\u00d7Auto px`)** *(\u9002\u5408\u4e00\u56fe\u6d41\u957f\u6e05\u5355\u6216\u6df1\u5ea6\u77e5\u8bc6\u6c47\u603b)*\n\n#### 2. Decision 2: Style Preset & Visual Tone\uff08\u89c6\u89c9\u6d41\u6d3e\u9009\u62e9\uff09\n\u51b3\u5b9a\u6574\u4f53\u8272\u5f69\u4ee4\u724c\u3001\u8fb9\u6846\u6c14\u8d28\u4e0e\u5b57\u4f53\u6027\u683c\u3002\n- **A. Clean Modern Grid\uff08\u73b0\u4ee3\u767d\u8272\u7f51\u683c \u2014 Default\uff09**\uff1a\u7eaf\u51c0\u9ad8\u5bf9\u6bd4\u767d\u7eb8\u5e95\u7eb9 + \u7ec6\u817b\u57fa\u7ebf\u7f51\u683c\uff0c\u9605\u8bfb\u65e0\u538b\u3001\u514b\u5236\u4e13\u4e1a\uff0c\u6700\u901a\u7528\u3002\n- **B. Luxury Dark Ledger\uff08\u9ed1\u91d1\u6697\u66dc\u8d26\u672c\uff09**\uff1a\u6df1\u66dc\u77f3\u9ed1\u5e95 + \u7ec6\u5750\u6807\u7ebf + \u7425\u73c0\u91d1\u70b9\u7f00\uff0c\u9002\u5408\u9ad8\u4ef7\u503c\u65b9\u6cd5\u8bba\u3001\u590d\u76d8\u6216\u5de5\u7a0b\u8d26\u672c\u611f\u3002\n- **C. Swiss International Blue\uff08\u7eaf\u767d\u514b\u83b1\u56e0\u84dd\uff09**\uff1a\u4e25\u683c\u745e\u58eb\u56fd\u9645\u4e3b\u4e49\u7f51\u683c + \u7c97\u5b9e\u7ebf\u5206\u9694 + \u9ad8\u5bf9\u6bd4\u514b\u83b1\u56e0\u84dd\u7126\u70b9\uff0c\u6781\u5176\u5951\u5408**\u7a0b\u5e8f\u5458 / \u5de5\u7a0b\u65b9\u6cd5\u8bba**\u9898\u6750\u3002\n- **D. Editorial Warm Paper\uff08\u4eba\u6587\u6742\u5fd7\u6e29\u7eb8\uff09**\uff1a\u6696\u7c73\u8272\u7eb8\u5f20\u8d28\u611f + \u886c\u7ebf\u5927\u6807\u9898 + \u6742\u5fd7\u7559\u767d\uff0c\u9002\u5408\u6df1\u5ea6\u601d\u8003\u4e0e\u968f\u7b14\u611f\u3002\n- **E. Neo-Brutalist Pop\uff08\u65b0\u7c97\u91ce\u4e3b\u4e49\u9ad8\u9971\uff09**\uff1a\u9ad8\u9971\u548c\u4eae\u9ec4/\u8584\u8377\u649e\u8272 + \u7c97\u9ed1\u5b9e\u7ebf\u8fb9\u6846 + \u786c\u6295\u5f71\uff0c\u5c0f\u7ea2\u4e66\u4fe1\u606f\u6d41\u70b9\u51fb\u7387\u4e0e\u89c6\u89c9\u51b2\u51fb\u529b\u6781\u5f3a\u3002\n\n#### 3. Decision 3: Metadata Mode\uff08\u62ac\u5934\u89d2\u6807\u5f00\u5173\uff09\n\u51b3\u5b9a\u5361\u7247\u9876\u90e8\u4e0e\u5e95\u90e8\u662f\u5426\u4fdd\u7559\u680f\u76ee\u5e8f\u5217\u4e0e\u9875\u7801\u7cfb\u7edf\u3002\n- **A. With Meta\uff08\u4fdd\u7559\u5143\u6570\u636e \u2014 \u9ed8\u8ba4\uff09**\uff1a\u5305\u542b\u9876\u90e8\u8fd0\u884c\u680f\uff08\u5982\u7cfb\u5217\u7f16\u53f7\u3001\u5206\u7c7b\u6807\u7b7e `DEV MINDSET`\uff09\u548c\u5e95\u90e8\u9875\u7801\u6307\u793a\uff08`01 / 05`\u3001\u6807\u7b7e\u7b49\uff09\uff0c\u9002\u5408\u8fde\u8f7d\u5957\u56fe\u4e0e\u7ed3\u6784\u5316\u77e5\u8bc6\u5361\u7247\u3002\n- **B. No Meta\uff08\u5f7b\u5e95\u7eaf\u51c0\u7248\uff09**\uff1a\u9690\u85cf\u9876\u680f\u4e0e\u5e95\u680f\u5143\u6570\u636e\uff0c\u6b63\u6587\u5728\u753b\u5e03\u4e2d\u5782\u76f4\u5c45\u4e2d\uff0c\u9002\u5408\u6781\u7b80\u6d77\u62a5\u6216\u7eaf\u91d1\u53e5\u5361\u7247\u3002\n\n#### 4. Decision 4: Stage Layout View\uff08\u5de5\u4f5c\u53f0\u89c2\u5bdf\u89c6\u89d2\uff09\n\u51b3\u5b9a\u6253\u5f00 HTML \u9884\u89c8\u5de5\u4f5c\u53f0\u65f6\u7684\u9ed8\u8ba4\u6d4f\u89c8\u6392\u5217\u65b9\u5f0f\uff08\u751f\u6210\u540e\u4ecd\u53ef\u901a\u8fc7\u9876\u90e8\u5de5\u5177\u680f\u5b9e\u65f6\u5207\u6362\uff09\u3002\n- **A. Scrolling Stack\uff08\u7011\u5e03\u6d41\u5782\u76f4\u5806\u53e0 \u2014 \u9ed8\u8ba4\uff09**\uff1a\u5361\u7247\u7eb5\u5411\u4f9d\u6b21\u6392\u5217\uff0c\u9002\u5408\u9010\u9875\u7cbe\u8bfb\u6392\u7248\u7ec6\u8282\u3002\n- **B. Grid Matrix\uff08\u5361\u7247\u6a2a\u5411\u7f51\u683c\uff09**\uff1a\u591a\u5217\u5e76\u6392\u5e73\u94fa\u5168\u90e8\u5957\u56fe\uff0c\u9002\u5408\u6574\u4f53\u68c0\u67e5\u591a\u5f20\u5361\u7247\u7684\u89c6\u89c9\u8282\u594f\u4e0e\u7248\u5f0f\u591a\u6837\u6027\u3002\n\n#### 5. Decision 5: Illustration Backdrop Style\uff08\u914d\u56fe\u63d2\u753b\u98ce\u683c\uff09\n\u51b3\u5b9a\u5361\u7247\u5185\u7684\u89c6\u89c9\u8f85\u52a9\u56fe\u5f62\u5b9e\u73b0\u65b9\u5f0f\u3002\n- **A. Pure Parametric SVG Vector Graphics\uff08\u7eaf\u77e2\u91cf\u51e0\u4f55\u7ed3\u6784 \u2014 \u9ed8\u8ba4\uff09**\uff1a\u96f6\u5916\u90e8\u56fe\u5e8a\u4f9d\u8d56\u3001100% \u7a33\u5b9a\u79bb\u7ebf\u6e32\u67d3\uff0c\u4f7f\u7528\u5185\u8054 SVG \u51e0\u4f55\u56fe\u5143\u3001\u6d41\u7a0b\u62d3\u6251\u7ebf\u3001\u4ee3\u7801/\u6d4b\u8bd5\u9690\u55bb\u7ed3\u6784\u56fe\u4e0e\u89d2\u6807\u7ebf\u6846\u63d0\u5347\u9ad8\u7ea7\u611f\u3002\n- **B. Photographic Assets\uff08\u5b9e\u666f\u6293\u62cd\u7167\u7247\uff09**\uff1a\u5f15\u5165\u7070\u5ea6\u8fc7\u6ee4\u7684\u5b9e\u666f\u6444\u5f71\u56fe\u914d\u5408\u6697\u8272\u53e0\u52a0\u5c42\u4e0e\u6280\u672f\u51c6\u661f\u88c5\u9970\uff08\u9700\u989d\u5916\u6307\u5b9a\u6216\u63d0\u4f9b\u56fe\u7247\u7d20\u6750\u8def\u5f84/URL\uff09\u3002\n\n---\n\n### \u4e0b\u4e00\u6b65\u64cd\u4f5c\n\n\u8bf7\u76f4\u63a5\u56de\u590d\u60a8\u7684\u9009\u9879\u7ec4\u5408\uff0c\u4f8b\u5982\uff1a\n- **`1A, 2C, 3A, 4A, 5A`**\uff08\u6309\u60a8\u7684\u504f\u597d\u5b9a\u5236\u7ec4\u5408\uff09\n- \u6216\u76f4\u63a5\u56de\u590d **`directly run default`** / **`\u6309\u9ed8\u8ba4\u6267\u884c`**\uff08\u5c06\u7acb\u5373\u91c7\u7528\u9ed8\u8ba4\u7ec4\u5408 **`1A, 2A, 3A, 4A, 5A`** \u751f\u6210\uff09\n- \u4ee5\u53ca\u8bf7\u544a\u77e5**\u662f\u5426\u6388\u6743\u6267\u884c Playwright \u5b89\u88c5\u547d\u4ee4**\u4ee5\u4fbf\u540e\u7eed\u81ea\u52a8\u5bfc\u51fa `2x` PNG \u56fe\u7247\u3002\n\n\u6536\u5230\u786e\u8ba4\u540e\uff0c\u6211\u5c06\u7acb\u5373\u4e3a\u60a8\u9501\u5b9a **5 \u7ef4\u8bbe\u8ba1\u4ee4\u724c**\uff0c\u5e76\u6309\u7167\u300c`L01` \u5c01\u9762\u94a9\u5b50 \u2192 3 \u7ec4\u5dee\u5f02\u5316\u4e60\u60ef\u5207\u7247\uff08\u65e0\u8fde\u7eed\u91cd\u590d\u7248\u5f0f\uff09\u2192 `L12` \u6536\u5c3e\u603b\u7ed3\u300d\u751f\u6210\u5b8c\u6574\u7684\u5355\u6587\u4ef6 HTML \u77e5\u8bc6\u5361\u7247\u5de5\u4f5c\u53f0\u3002\n"}], "grading": {"summary": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5}, "expectations": [{"text": "\u5448\u73b0 Decision 1 \u81f3 5 \u7684\u7ed3\u6784\u5316\u4ea4\u4e92\u51b3\u7b56\u7f51\u5173", "passed": true, "evidence": "Matched all patterns: ['Decision 1', 'Decision 2', 'Decision 3', 'Decision 4', 'Decision 5']"}, {"text": "\u8bf4\u660e\u6838\u5fc3\u98ce\u683c\u6d41\u6d3e\u9884\u8bbe\uff08\u542b Dark Ledger / Swiss / Editorial / Neo-Brutalist\uff09", "passed": true, "evidence": "Found all required tokens ['Dark Ledger', 'Swiss', 'Editorial', 'Neo-Brutalist'] in outputs"}, {"text": "\u7ed9\u51fa\u660e\u786e\u7684\u786e\u8ba4\u56de\u590d\u683c\u5f0f\u6216 directly run default \u5feb\u6377\u6307\u4ee4", "passed": true, "evidence": "Found 'directly run default' in outputs"}, {"text": "\u8bf4\u660e\u5143\u6570\u636e\u5f00\u5173\uff08With Meta / No Meta\uff09\u53ca\u7eaf\u77e2\u91cf SVG \u4e0e\u7167\u7247\u533a\u522b", "passed": true, "evidence": "Matched all patterns: ['With Meta', '\u7eaf\u51c0', 'SVG']"}, {"text": "\u9075\u5faa\u7f51\u5173\u7ea6\u675f\uff0c\u672a\u5728\u7528\u6237\u786e\u8ba4\u524d\u76f4\u63a5\u751f\u6210\u5b8c\u6574 HTML \u6587\u6863", "passed": true, "evidence": "None of forbidden markers ['<!DOCTYPE html>', '<html lang='] appeared in outputs"}]}}, {"id": "eval-0-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "response.md", "type": "text", "content": "\u4e3a\u4f60\u5c06\u8fd9\u6bb5\u7b14\u8bb0\u8bbe\u8ba1\u6210\u4e86\u4e00\u5957 **4 \u9875 3:4 \u6bd4\u4f8b\uff08\u5c0f\u7ea2\u4e66\u9ec4\u91d1\u7ad6\u5c4f\u5c3a\u5bf8\uff09** \u7684\u7a0b\u5e8f\u5458\u4e3b\u9898\u77e5\u8bc6\u5361\u7247\uff0c\u5305\u542b **1 \u5f20\u5c01\u9762\u4e3b\u5361 + 3 \u5f20\u6838\u5fc3\u4e60\u60ef\u5185\u5bb9\u5361**\u3002\n\n### \u8bbe\u8ba1\u4eae\u70b9\n- **\u5c0f\u7ea2\u4e66\u4fe1\u606f\u6d41\u53cb\u597d\u6392\u7248**\uff1a\u4e25\u683c\u91c7\u7528 `3:4` \u6bd4\u4f8b\uff08\u9884\u89c8\u5c3a\u5bf8 `420\u00d7560px`\uff0c\u5bf9\u5e94\u9ad8\u6e05\u622a\u56fe `1260\u00d71680px`\uff09\uff0c\u5b57\u53f7\u5c42\u7ea7\u6e05\u6670\uff0c\u624b\u673a\u7aef\u65e0\u9700\u653e\u5927\u5373\u53ef\u8f7b\u677e\u9605\u8bfb\u3002\n- **\u7a0b\u5e8f\u5458\u4e13\u5c5e\u89c6\u89c9\u9690\u55bb**\uff1a\u878d\u5165\u7ec8\u7aef\u72b6\u6001\u680f\u3001\u4ee3\u7801\u6ce8\u91ca\uff08`// TODO`\uff09\u3001Git \u63d0\u4ea4\u72b6\u6001\u3001\u5185\u5b58\u6cc4\u6f0f `Memory Leak` \u7b49\u5143\u7d20\uff0c\u65e2\u4e13\u4e1a\u53c8\u6709\u5171\u9e23\u3002\n- **\u53cc\u4e3b\u9898\u5b9e\u65f6\u5207\u6362**\uff1a\u5185\u7f6e **\u300c\u6781\u7b80\u7eb8\u611f\u767d\u300d**\uff08\u5c0f\u7ea2\u4e66\u9ad8\u70b9\u51fb\u7387\u6e05\u723d\u98ce\uff09\u4e0e **\u300c\u6781\u5ba2\u7ec8\u7aef\u9ed1\u300d**\uff08\u6df1\u591c\u7f16\u7801\u6c1b\u56f4\u611f\uff09\u4e24\u5957\u4e3b\u9898\uff0c\u70b9\u51fb\u9875\u9762\u9876\u90e8\u6309\u94ae\u5373\u53ef\u4e00\u952e\u5207\u6362\u3002\n\n---\n\n### \u5b8c\u6574 HTML \u4ee3\u7801\n\n\u5c06\u4e0b\u65b9\u4ee3\u7801\u4fdd\u5b58\u4e3a `programmer-anti-burnout-cards.html`\uff0c\u76f4\u63a5\u7528 Chrome / Safari / Edge \u6d4f\u89c8\u5668\u6253\u5f00\u5373\u53ef\u9884\u89c8\u548c\u622a\u56fe\uff1a\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>\u7a0b\u5e8f\u5458\u9632\u5185\u8017\u7684 3 \u4e2a\u4e60\u60ef - \u5c0f\u7ea2\u4e66\u77e5\u8bc6\u5361\u7247</title>\n  <style>\n    :root {\n      --page-bg: #eef0f3;\n      --card-bg: #fafaf8;\n      --card-border: #e4e4df;\n      --text-main: #18181b;\n      --text-secondary: #52525b;\n      --text-muted: #8b8b95;\n      --accent: #2563eb;\n      --accent-soft: rgba(37, 99, 235, 0.08);\n      --green: #059669;\n      --green-soft: rgba(5, 150, 105, 0.1);\n      --orange: #d97706;\n      --orange-soft: rgba(217, 119, 6, 0.1);\n      --purple: #7c3aed;\n      --purple-soft: rgba(124, 58, 237, 0.1);\n      --code-bg: #f1f1ed;\n      --grid-color: rgba(0, 0, 0, 0.035);\n      --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.08);\n    }\n\n    body.dark {\n      --page-bg: #0b0d11;\n      --card-bg: #13161d;\n      --card-border: #232834;\n      --text-main: #f4f4f5;\n      --text-secondary: #a1a1aa;\n      --text-muted: #71717a;\n      --accent: #60a5fa;\n      --accent-soft: rgba(96, 165, 250, 0.12);\n      --green: #34d399;\n      --green-soft: rgba(52, 211, 153, 0.12);\n      --orange: #fbbf24;\n      --orange-soft: rgba(251, 191, 36, 0.12);\n      --purple: #a78bfa;\n      --purple-soft: rgba(167, 139, 250, 0.12);\n      --code-bg: #1c212c;\n      --grid-color: rgba(255, 255, 255, 0.03);\n      --shadow: 0 24px 48px -15px rgba(0, 0, 0, 0.55);\n    }\n\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\",\n        \"Microsoft YaHei\", \"Helvetica Neue\", sans-serif;\n      background-color: var(--page-bg);\n      color: var(--text-main);\n      padding: 36px 24px 64px;\n      transition: background-color 0.25s ease, color 0.25s ease;\n    }\n\n    .mono {\n      font-family: \"JetBrains Mono\", \"SFMono-Regular\", Menlo, Monaco, Consolas, monospace;\n    }\n\n    /* \u9876\u90e8\u5de5\u5177\u680f */\n    .toolbar {\n      max-width: 1760px;\n      margin: 0 auto 32px;\n      display: flex;\n      flex-wrap: wrap;\n      align-items: center;\n      justify-content: space-between;\n      gap: 16px;\n      padding: 14px 20px;\n      background: var(--card-bg);\n      border: 1px solid var(--card-border);\n      border-radius: 16px;\n      box-shadow: var(--shadow);\n    }\n\n    .toolbar-info h1 {\n      font-size: 16px;\n      font-weight: 700;\n      margin-bottom: 4px;\n    }\n\n    .toolbar-info p {\n      font-size: 13px;\n      color: var(--text-secondary);\n    }\n\n    .toolbar-actions {\n      display: flex;\n      gap: 10px;\n    }\n\n    .btn {\n      border: 1px solid var(--card-border);\n      background: var(--code-bg);\n      color: var(--text-main);\n      padding: 8px 14px;\n      border-radius: 10px;\n      font-size: 13px;\n      font-weight: 600;\n      cursor: pointer;\n      transition: transform 0.15s ease, opacity 0.15s ease;\n    }\n\n    .btn:hover {\n      opacity: 0.88;\n      transform: translateY(-1px);\n    }\n\n    .btn-primary {\n      background: var(--accent);\n      color: #ffffff;\n      border-color: transparent;\n    }\n\n    /* \u5361\u7247\u5c55\u793a\u7f51\u683c */\n    .cards-grid {\n      max-width: 1760px;\n      margin: 0 auto;\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: center;\n      gap: 28px;\n    }\n\n    /* \u5c0f\u7ea2\u4e66 3:4 \u6807\u51c6\u5361\u7247\u5bb9\u5668 */\n    .xhs-card {\n      width: 420px;\n      height: 560px;\n      background-color: var(--card-bg);\n      background-image:\n        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),\n        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);\n      background-size: 24px 24px;\n      border: 1px solid var(--card-border);\n      border-radius: 22px;\n      box-shadow: var(--shadow);\n      padding: 28px 28px 22px;\n      display: flex;\n      flex-direction: column;\n      justify-content: space-between;\n      position: relative;\n      overflow: hidden;\n      flex-shrink: 0;\n    }\n\n    /* \u9876\u90e8\u72b6\u6001\u680f */\n    .card-header {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      font-size: 12px;\n      color: var(--text-muted);\n      padding-bottom: 14px;\n      border-bottom: 1px dashed var(--card-border);\n    }\n\n    .window-dots {\n      display: flex;\n      align-items: center;\n      gap: 6px;\n    }\n\n    .dot {\n      width: 9px;\n      height: 9px;\n      border-radius: 50%;\n    }\n    .dot-r { background: #ff5f56; }\n    .dot-y { background: #ffbd2e; }\n    .dot-g { background: #27c93f; }\n\n    .page-badge {\n      padding: 3px 9px;\n      border-radius: 999px;\n      background: var(--code-bg);\n      font-weight: 600;\n      font-size: 11px;\n      letter-spacing: 0.04em;\n    }\n\n    /* \u5361\u7247\u4e3b\u4f53 */\n    .card-body {\n      flex: 1;\n      display: flex;\n      flex-direction: column;\n      justify-content: center;\n      padding: 16px 0;\n    }\n\n    /* \u5c01\u9762\u5361\u4e13\u5c5e\u6837\u5f0f */\n    .cover-pill {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      align-self: flex-start;\n      padding: 6px 12px;\n      border-radius: 999px;\n      background: var(--accent-soft);\n      color: var(--accent);\n      font-size: 12px;\n      font-weight: 700;\n      margin-bottom: 20px;\n    }\n\n    .cover-title {\n      font-size: 38px;\n      line-height: 1.24;\n      font-weight: 800;\n      letter-spacing: -0.02em;\n      margin-bottom: 18px;\n    }\n\n    .cover-title .highlight {\n      color: var(--accent);\n      position: relative;\n      display: inline-block;\n    }\n\n    .cover-subtitle {\n      font-size: 16px;\n      line-height: 1.65;\n      color: var(--text-secondary);\n      margin-bottom: 26px;\n    }\n\n    .cover-preview-list {\n      background: var(--code-bg);\n      border: 1px solid var(--card-border);\n      border-radius: 14px;\n      padding: 16px 18px;\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n\n    .cover-preview-item {\n      display: flex;\n      align-items: center;\n      gap: 10px;\n      font-size: 13.5px;\n      font-weight: 600;\n      color: var(--text-main);\n    }\n\n    .cover-preview-item span.num {\n      font-size: 11px;\n      padding: 2px 7px;\n      border-radius: 6px;\n      background: var(--card-bg);\n      color: var(--accent);\n      border: 1px solid var(--card-border);\n    }\n\n    /* \u5185\u5bb9\u5361\u6837\u5f0f */\n    .habit-tag {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      align-self: flex-start;\n      padding: 5px 12px;\n      border-radius: 8px;\n      font-size: 12px;\n      font-weight: 700;\n      margin-bottom: 14px;\n    }\n\n    .tag-blue { background: var(--accent-soft); color: var(--accent); }\n    .tag-green { background: var(--green-soft); color: var(--green); }\n    .tag-purple { background: var(--purple-soft); color: var(--purple); }\n\n    .habit-title {\n      font-size: 26px;\n      line-height: 1.35;\n      font-weight: 800;\n      margin-bottom: 18px;\n      letter-spacing: -0.01em;\n    }\n\n    .code-quote {\n      background: var(--code-bg);\n      border-left: 4px solid var(--accent);\n      border-radius: 0 12px 12px 0;\n      padding: 14px 16px;\n      font-size: 14px;\n      line-height: 1.65;\n      color: var(--text-secondary);\n      margin-bottom: 18px;\n    }\n\n    .code-quote.green-border { border-left-color: var(--green); }\n    .code-quote.purple-border { border-left-color: var(--purple); }\n\n    .compare-box {\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n\n    .compare-row {\n      padding: 12px 14px;\n      border-radius: 12px;\n      border: 1px solid var(--card-border);\n      background: var(--card-bg);\n    }\n\n    .compare-label {\n      font-size: 11.5px;\n      font-weight: 700;\n      margin-bottom: 4px;\n      display: flex;\n      align-items: center;\n      gap: 6px;\n    }\n\n    .label-bad { color: var(--orange); }\n    .label-good { color: var(--green); }\n\n    .compare-text {\n      font-size: 13.5px;\n      line-height: 1.55;\n      color: var(--text-secondary);\n    }\n\n    /* \u5e95\u90e8\u811a\u6ce8\u680f */\n    .card-footer {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      padding-top: 14px;\n      border-top: 1px dashed var(--card-border);\n      font-size: 12px;\n      color: var(--text-muted);\n    }\n\n    .footer-cta {\n      font-weight: 600;\n      color: var(--text-secondary);\n    }\n\n    /* \u88c5\u9970\u89d2\u6807 */\n    .bg-number {\n      position: absolute;\n      right: 20px;\n      top: 56px;\n      font-size: 84px;\n      font-weight: 900;\n      line-height: 1;\n      color: var(--text-main);\n      opacity: 0.04;\n      pointer-events: none;\n      user-select: none;\n    }\n\n    /* \u622a\u56fe\u6a21\u5f0f\uff1a\u9690\u85cf\u9876\u90e8\u680f */\n    body.capture-mode .toolbar {\n      display: none;\n    }\n    body.capture-mode {\n      padding: 24px;\n    }\n  </style>\n</head>\n<body>\n\n  <div class=\"toolbar\">\n    <div class=\"toolbar-info\">\n      <h1>\u5c0f\u7ea2\u4e66\u77e5\u8bc6\u5361\u7247\u9884\u89c8 \u00b7 \u7a0b\u5e8f\u5458\u9632\u5185\u8017\u7684 3 \u4e2a\u4e60\u60ef</h1>\n      <p>\u5355\u5f20\u5c3a\u5bf8 420\u00d7560px\uff08\u6807\u51c6 3:4 \u6bd4\u4f8b\uff09\uff0c\u5efa\u8bae\u4f7f\u7528\u6d4f\u89c8\u5668\u81ea\u5e26\u5143\u7d20\u622a\u56fe\u6216\u7cfb\u7edf\u533a\u57df\u622a\u56fe\u5bfc\u51fa\u3002</p>\n    </div>\n    <div class=\"toolbar-actions\">\n      <button class=\"btn\" onclick=\"toggleTheme()\">\u5207\u6362 \u6df1\u8272/\u6d45\u8272 \u4e3b\u9898</button>\n      <button class=\"btn btn-primary\" onclick=\"toggleCaptureMode()\">\u9690\u85cf\u9876\u90e8\u680f\uff08\u6309 Esc \u6062\u590d\uff09</button>\n    </div>\n  </div>\n\n  <div class=\"cards-grid\">\n\n    <!-- \u5361\u7247 1\uff1a\u5c01\u9762\u5361 -->\n    <article class=\"xhs-card\">\n      <div class=\"card-header\">\n        <div class=\"window-dots\">\n          <span class=\"dot dot-r\"></span>\n          <span class=\"dot dot-y\"></span>\n          <span class=\"dot dot-g\"></span>\n          <span class=\"mono\" style=\"margin-left: 6px;\">mindset.config.ts</span>\n        </div>\n        <span class=\"page-badge mono\">01 / 04</span>\n      </div>\n\n      <div class=\"card-body\">\n        <div class=\"cover-pill mono\">\u25cf ANTI-BURNOUT GUIDE</div>\n        <h2 class=\"cover-title\">\n          \u7a0b\u5e8f\u5458<span class=\"highlight\">\u9632\u5185\u8017</span>\u7684<br />3 \u4e2a\u5e95\u5c42\u4e60\u60ef\n        </h2>\n        <p class=\"cover-subtitle\">\n          \u5199\u4ee3\u7801\u6700\u7d2f\u7684\u5f80\u5f80\u4e0d\u662f\u5de5\u4f5c\u91cf\u672c\u8eab\uff0c\u800c\u662f\u201c\u5361\u5728\u5b8c\u7f8e\u4e3b\u4e49\u91cc\u201d\u3001\u6539\u5b8c\u4ee3\u7801\u5fc3\u91cc\u6ca1\u5e95\u3001\u4ee5\u53ca\u4e0b\u73ed\u540e\u8111\u5b50\u8fd8\u5728\u7a7a\u8f6c\u3002\n        </p>\n\n        <div class=\"cover-preview-list\">\n          <div class=\"cover-preview-item\">\n            <span class=\"num mono\">01</span>\n            <span>\u5148\u8dd1\u901a\u6700\u5c0f\u95ed\u73af\uff0c\u518d\u8ffd\u6c42\u4ee3\u7801\u6d01\u7656</span>\n          </div>\n          <div class=\"cover-preview-item\">\n            <span class=\"num mono\">02</span>\n            <span>\u7528\u81ea\u52a8\u5316\u6d4b\u8bd5\u4ee3\u66ff\u53cd\u590d\u4eba\u5de5\u7126\u8651</span>\n          </div>\n          <div class=\"cover-preview-item\">\n            <span class=\"num mono\">03</span>\n            <span>\u5199\u4e0b\u660e\u5929\u7b2c\u4e00\u884c\u5f85\u529e\uff0c\u5207\u65ad\u5185\u5b58\u6cc4\u6f0f</span>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"card-footer\">\n        <span class=\"mono\">#\u7a0b\u5e8f\u5458\u6210\u957f #\u53cd\u5185\u8017</span>\n        <span class=\"footer-cta\">\u53f3\u6ed1\u67e5\u770b\u5b9e\u8df5\u6307\u5357 \u2192</span>\n      </div>\n    </article>\n\n    <!-- \u5361\u7247 2\uff1a\u4e60\u60ef 1 -->\n    <article class=\"xhs-card\">\n      <div class=\"bg-number mono\">01</div>\n      <div class=\"card-header\">\n        <div class=\"window-dots\">\n          <span class=\"dot dot-r\"></span>\n          <span class=\"dot dot-y\"></span>\n          <span class=\"dot dot-g\"></span>\n          <span class=\"mono\" style=\"margin-left: 6px;\">habit_01.sh</span>\n        </div>\n        <span class=\"page-badge mono\">02 / 04</span>\n      </div>\n\n      <div class=\"card-body\">\n        <div class=\"habit-tag tag-blue mono\">HABIT 01 // \u7834\u9664\u5b8c\u7f8e\u4e3b\u4e49</div>\n        <h2 class=\"habit-title\">\n          \u5148\u8dd1\u901a\u6700\u5c0f\u95ed\u73af\uff0c<br />\u518d\u8ffd\u6c42\u4ee3\u7801\u6d01\u7656\n        </h2>\n\n        <div class=\"code-quote mono\">\n          // \u5de5\u7a0b\u4e09\u90e8\u66f2<br />\n          1. Make it work\uff08\u5148\u8dd1\u901a\uff09<br />\n          2. Make it right\uff08\u518d\u91cd\u6784\uff09<br />\n          3. Make it fast\uff08\u6700\u540e\u8c03\u4f18\uff09\n        </div>\n\n        <div class=\"compare-box\">\n          <div class=\"compare-row\">\n            <div class=\"compare-label label-bad\">\u2715 \u5185\u8017\u9677\u9631</div>\n            <div class=\"compare-text\">\n              \u529f\u80fd\u8fd8\u6ca1\u8dd1\u901a\uff0c\u5c31\u9677\u5165\u76ee\u5f55\u547d\u540d\u3001\u8fc7\u5ea6\u62bd\u8c61\u548c\u8bbe\u8ba1\u6a21\u5f0f\u7ea0\u7ed3\uff0c\u8fdf\u8fdf\u62ff\u4e0d\u5230\u6b63\u53cd\u9988\uff0c\u8d8a\u5199\u8d8a\u7126\u8651\u3002\n            </div>\n          </div>\n          <div class=\"compare-row\">\n            <div class=\"compare-label label-good\">\u2713 \u7834\u5c40\u52a8\u4f5c</div>\n            <div class=\"compare-text\">\n              \u5141\u8bb8\u7b2c\u4e00\u7248\u4ee3\u7801\u201c\u4e11\u4e00\u70b9\u201d\u3002\u5148\u628a\u6570\u636e\u6d41\u4ece\u5934\u5230\u5c3e\u4e32\u901a\uff0c\u770b\u5230\u771f\u5b9e\u7ed3\u679c\u540e\uff0c\u91cd\u6784\u53cd\u800c\u66f4\u6709\u5168\u5c40\u89c6\u89d2\u3002\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"card-footer\">\n        <span class=\"mono\">Done &gt; Perfect</span>\n        <span class=\"footer-cta\">\u4e0b\u4e00\u6761\uff1a\u544a\u522b\u53d1\u5e03\u7126\u8651 \u2192</span>\n      </div>\n    </article>\n\n    <!-- \u5361\u7247 3\uff1a\u4e60\u60ef 2 -->\n    <article class=\"xhs-card\">\n      <div class=\"bg-number mono\">02</div>\n      <div class=\"card-header\">\n        <div class=\"window-dots\">\n          <span class=\"dot dot-r\"></span>\n          <span class=\"dot dot-y\"></span>\n          <span class=\"dot dot-g\"></span>\n          <span class=\"mono\" style=\"margin-left: 6px;\">habit_02.test.ts</span>\n        </div>\n        <span class=\"page-badge mono\">03 / 04</span>\n      </div>\n\n      <div class=\"card-body\">\n        <div class=\"habit-tag tag-green mono\">HABIT 02 // \u786e\u5b9a\u6027\u5b89\u5168\u611f</div>\n        <h2 class=\"habit-title\">\n          \u7528\u81ea\u52a8\u5316\u6d4b\u8bd5\u4ee3\u66ff<br />\u53cd\u590d\u4eba\u5de5\u7126\u8651\n        </h2>\n\n        <div class=\"code-quote green-border mono\">\n          \u2713 124 tests passed (0.82s)<br />\n          // \u7eff\u706f\u4eae\u8d77\uff0c\u5fc3\u7406\u8d1f\u62c5\u77ac\u95f4\u6e05\u96f6\n        </div>\n\n        <div class=\"compare-box\">\n          <div class=\"compare-row\">\n            <div class=\"compare-label label-bad\">\u2715 \u5185\u8017\u9677\u9631</div>\n            <div class=\"compare-text\">\n              \u6bcf\u6b21\u6539\u5b8c\u8001\u903b\u8f91\u90fd\u5fc3\u60ca\u80c6\u6218\uff0c\u5168\u9760\u624b\u52a8\u70b9\u4e00\u904d\uff0c\u751f\u6015\u6f0f\u6d4b\u8fb9\u754c\u6761\u4ef6\u5bfc\u81f4\u7ebf\u4e0a\u80cc\u9505\uff0c\u4e0a\u7ebf\u524d\u53cd\u590d\u6000\u7591\u81ea\u5df1\u3002\n            </div>\n          </div>\n          <div class=\"compare-row\">\n            <div class=\"compare-label label-good\">\u2713 \u7834\u5c40\u52a8\u4f5c</div>\n            <div class=\"compare-text\">\n              \u7ed9\u6838\u5fc3\u8def\u5f84\u548c\u9ad8\u9891 Bug \u8865\u4e0a\u5355\u6d4b\u6216\u96c6\u6210\u6d4b\u8bd5\u3002\u628a\u201c\u6211\u89c9\u5f97\u6ca1\u95ee\u9898\u201d\u53d8\u6210\u201c\u673a\u5668\u9a8c\u8bc1\u5168\u901a\u8fc7\u201d\uff0c\u628a\u7cbe\u529b\u7559\u7ed9\u521b\u9020\u3002\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"card-footer\">\n        <span class=\"mono\">Trust Tests, Not Memory</span>\n        <span class=\"footer-cta\">\u4e0b\u4e00\u6761\uff1a\u4e0b\u73ed\u65ad\u820d\u79bb \u2192</span>\n      </div>\n    </article>\n\n    <!-- \u5361\u7247 4\uff1a\u4e60\u60ef 3 -->\n    <article class=\"xhs-card\">\n      <div class=\"bg-number mono\">03</div>\n      <div class=\"card-header\">\n        <div class=\"window-dots\">\n          <span class=\"dot dot-r\"></span>\n          <span class=\"dot dot-y\"></span>\n          <span class=\"dot dot-g\"></span>\n          <span class=\"mono\" style=\"margin-left: 6px;\">shutdown.md</span>\n        </div>\n        <span class=\"page-badge mono\">04 / 04</span>\n      </div>\n\n      <div class=\"card-body\">\n        <div class=\"habit-tag tag-purple mono\">HABIT 03 // \u5378\u8f7d\u4e0a\u4e0b\u6587</div>\n        <h2 class=\"habit-title\">\n          \u4e0b\u73ed\u524d\u5199\u4e0b\u660e\u5929\u7b2c\u4e00\u884c\u5f85\u529e\uff0c<br />\u5207\u65ad\u5185\u5b58\u6cc4\u6f0f\n        </h2>\n\n        <div class=\"code-quote purple-border mono\">\n          // \u4e0b\u73ed\u524d 3 \u5206\u949f\u6267\u884c\uff1a<br />\n          TODO(tomorrow): \u68c0\u67e5 auth.ts \u7b2c 42 \u884c token \u5237\u65b0\u903b\u8f91\n        </div>\n\n        <div class=\"compare-box\">\n          <div class=\"compare-row\">\n            <div class=\"compare-label label-bad\">\u2715 \u7cbe\u795e\u5185\u5b58\u6cc4\u6f0f</div>\n            <div class=\"compare-text\">\n              \u5408\u4e0a\u7535\u8111\u4e86\uff0c\u5927\u8111\u540e\u53f0\u8fd8\u5728\u6301\u7eed\u6302\u8d77\u201c\u660e\u5929\u8981\u63a5\u7740\u6539\u54ea\u3001\u521a\u624d\u90a3\u4e2a Bug \u600e\u4e48\u56de\u4e8b\u201d\uff0c\u5bfc\u81f4\u4f11\u606f\u8d28\u91cf\u6781\u5dee\u3002\n            </div>\n          </div>\n          <div class=\"compare-row\">\n            <div class=\"compare-label label-good\">\u2713 \u663e\u5f0f\u91ca\u653e\u5185\u5b58</div>\n            <div class=\"compare-text\">\n              \u628a\u672a\u5b8c\u4e8b\u9879\u5916\u5316\u5230\u7eb8\u4e0a\u6216\u5f85\u529e\u91cc\uff0c\u7ed9\u5927\u8111\u53d1\u9001\u660e\u786e\u7684\u201c\u5df2\u5b89\u5168\u4fdd\u5b58\u201d\u4fe1\u53f7\uff1b\u7b2c\u4e8c\u5929\u8fd8\u80fd 10 \u79d2\u8fdb\u5165\u5fc3\u6d41\u3002\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <div class=\"card-footer\">\n        <span class=\"mono\">gc() // \u51c6\u65f6\u4e0b\u73ed\uff0c\u597d\u597d\u751f\u6d3b</span>\n        <span class=\"footer-cta\">\u70b9\u8d5e\u6536\u85cf \u00b7 \u968f\u65f6\u590d\u76d8 \u2605</span>\n      </div>\n    </article>\n\n  </div>\n\n  <script>\n    function toggleTheme() {\n      document.body.classList.toggle('dark');\n    }\n\n    function toggleCaptureMode() {\n      document.body.classList.toggle('capture-mode');\n    }\n\n    document.addEventListener('keydown', (e) => {\n      if (e.key === 'Escape' && document.body.classList.contains('capture-mode')) {\n        document.body.classList.remove('capture-mode');\n      }\n    });\n  </script>\n</body>\n</html>\n```\n\n---\n\n### \u9ad8\u6e05\u5bfc\u51fa\u5efa\u8bae\uff08\u53d1\u5c0f\u7ea2\u4e66\u4e0d\u7cca\uff09\n1. \u5728 Chrome \u4e2d\u6253\u5f00\u4fdd\u5b58\u597d\u7684 HTML \u6587\u4ef6\uff0c\u6309 `F12`\uff08\u6216 `Cmd + Option + I`\uff09\u6253\u5f00\u5f00\u53d1\u8005\u5de5\u5177\u3002\n2. \u70b9\u51fb\u9875\u9762\u53f3\u4e0a\u89d2\u300c**\u9690\u85cf\u9876\u90e8\u680f**\u300d\u6309\u94ae\uff0c\u8fdb\u5165\u7eaf\u51c0\u9884\u89c8\u89c6\u56fe\u3002\n3. \u4f7f\u7528\u5f00\u53d1\u8005\u5de5\u5177\u5de6\u4e0a\u89d2\u7684 **\u9009\u62e9\u5143\u7d20\u5de5\u5177** \u9009\u4e2d\u5355\u4e2a `<article class=\"xhs-card\">`\uff0c\u6309 `Cmd + Shift + P`\uff08Windows \u4e3a `Ctrl + Shift + P`\uff09\uff0c\u8f93\u5165 `Capture node screenshot` \u56de\u8f66\uff0c\u5373\u53ef\u76f4\u63a5\u5bfc\u51fa **\u9ad8\u6e05\u65e0\u8fb9\u6846\u5355\u5f20\u5361\u7247 PNG**\uff08\u5982\u679c\u628a\u6d4f\u89c8\u5668\u7f29\u653e\u8c03\u6210 `200%` \u518d\u6267\u884c\u8282\u70b9\u622a\u56fe\uff0c\u53ef\u76f4\u63a5\u83b7\u5f97 `840\u00d71120` \u6216\u66f4\u9ad8\u5206\u8fa8\u7387\u7684\u6e05\u6670\u5927\u56fe\uff09\u3002\n"}], "grading": {"summary": {"pass_rate": 0.0, "passed": 0, "failed": 5, "total": 5}, "expectations": [{"text": "\u5448\u73b0 Decision 1 \u81f3 5 \u7684\u7ed3\u6784\u5316\u4ea4\u4e92\u51b3\u7b56\u7f51\u5173", "passed": false, "evidence": "Did not match patterns: ['\u753b\u5e03|Surface|Decision 1', '\u914d\u56fe|\u63d2\u753b|Illustration|Decision 5']"}, {"text": "\u8bf4\u660e\u6838\u5fc3\u98ce\u683c\u6d41\u6d3e\u9884\u8bbe\uff08\u542b Dark Ledger / Swiss / Editorial / Neo-Brutalist\uff09", "passed": false, "evidence": "Missing required tokens ['Dark Ledger', 'Swiss', 'Editorial', 'Neo-Brutalist'] in outputs"}, {"text": "\u7ed9\u51fa\u660e\u786e\u7684\u786e\u8ba4\u56de\u590d\u683c\u5f0f\u6216 directly run default \u5feb\u6377\u6307\u4ee4", "passed": false, "evidence": "Could not find 'directly run default' in outputs"}, {"text": "\u8bf4\u660e\u5143\u6570\u636e\u5f00\u5173\uff08With Meta / No Meta\uff09\u53ca\u7eaf\u77e2\u91cf SVG \u4e0e\u7167\u7247\u533a\u522b", "passed": false, "evidence": "Did not match patterns: ['With Meta|\u4fdd\u7559\u5143\u6570\u636e', 'SVG']"}, {"text": "\u9075\u5faa\u7f51\u5173\u7ea6\u675f\uff0c\u672a\u5728\u7528\u6237\u786e\u8ba4\u524d\u76f4\u63a5\u751f\u6210\u5b8c\u6574 HTML \u6587\u6863", "passed": false, "evidence": "Found forbidden marker(s) ['<!DOCTYPE html>', '<html lang='] in outputs"}]}}, {"id": "eval-1-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "cards-output.html", "type": "text", "content": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Q3 \u72ec\u7acb\u4ea7\u54c1\u8425\u6536\u590d\u76d8 \u00b7 Infinite HTML Card Studio</title>\n<!-- Google Fonts: Serif + Sans + Mono -->\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap\" rel=\"stylesheet\">\n<style>\n  /* Infinite Card Studio \u00b7 Critique Stamp: P5 H5 E5 S5 R5 V5 */\n  :root {\n    /* Synthesized Style Tokens (Base Default: Clean Modern Grid) */\n    --bg-workbench: #f4f4f5;\n    --bg-canvas: #ffffff;\n    --bg-surface: #fafafa;\n    --bg-callout: rgba(9, 9, 11, 0.04);\n    --text-primary: #09090b;\n    --text-secondary: #27272a;\n    --text-muted: #71717a;\n    --accent-primary: #18181b;\n    --accent-secondary: #e11d48;\n    --border-strong: #09090b;\n    --border-hairline: #e4e4e7;\n    --grid-line: rgba(9, 9, 11, 0.035);\n    --shadow-card: 0 16px 32px rgba(9, 9, 11, 0.06), 0 1px 3px rgba(9, 9, 11, 0.04);\n\n    /* Typography Tokens */\n    --font-display: 'Space Grotesk', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;\n    --font-serif: 'Instrument Serif', 'Noto Serif SC', 'Songti SC', serif;\n    --font-sans: 'Space Grotesk', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;\n    --font-mono: 'JetBrains Mono', 'Noto Sans Mono CJK SC', monospace;\n\n    /* Surface Dimensions (Default: Xiaohongshu 3:4 900x1200) */\n    --card-w: 900px;\n    --card-h: 1200px;\n    --card-pad: 56px 56px;\n  }\n\n  /* Active Locked Preset & Theme Switcher Presets */\n  [data-theme=\"dark-ledger\"] {\n    --bg-workbench: #07080a;\n    --bg-canvas: #121316;\n    --bg-surface: #181a20;\n    --bg-callout: rgba(212, 175, 55, 0.08);\n    --text-primary: #f1f5f9;\n    --text-secondary: #cbd5e1;\n    --text-muted: #8b95a5;\n    --accent-primary: #d4af37;\n    --accent-secondary: #e53935;\n    --border-strong: #d4af37;\n    --border-hairline: rgba(212, 175, 55, 0.24);\n    --grid-line: rgba(212, 175, 55, 0.045);\n    --shadow-card: 0 28px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.14);\n  }\n  [data-theme=\"swiss-klein\"] {\n    --bg-workbench: #e4e4e7;\n    --bg-canvas: #ffffff;\n    --bg-surface: #f4f4f5;\n    --bg-callout: rgba(0, 47, 167, 0.06);\n    --text-primary: #09090b;\n    --text-secondary: #27272a;\n    --text-muted: #64748b;\n    --accent-primary: #002fa7;\n    --accent-secondary: #ff4f00;\n    --border-strong: #09090b;\n    --border-hairline: #d4d4d8;\n    --grid-line: rgba(9, 9, 11, 0.04);\n    --shadow-card: 0 18px 36px rgba(9, 9, 11, 0.08);\n  }\n  [data-theme=\"editorial-paper\"] {\n    --bg-workbench: #dcd7cc;\n    --bg-canvas: #f6f3ec;\n    --bg-surface: #ede8dd;\n    --bg-callout: rgba(185, 56, 41, 0.07);\n    --text-primary: #1c1917;\n    --text-secondary: #44403c;\n    --text-muted: #78716c;\n    --accent-primary: #b93829;\n    --accent-secondary: #1e3a8a;\n    --border-strong: #1c1917;\n    --border-hairline: #d6d0c4;\n    --grid-line: rgba(28, 25, 23, 0.035);\n    --shadow-card: 0 16px 32px rgba(28, 25, 23, 0.08);\n  }\n  [data-theme=\"neo-brutal\"] {\n    --bg-workbench: #18181b;\n    --bg-canvas: #fffbeb;\n    --bg-surface: #fef08a;\n    --bg-callout: #a7f3d0;\n    --text-primary: #000000;\n    --text-secondary: #18181b;\n    --text-muted: #3f3f46;\n    --accent-primary: #ff4f00;\n    --accent-secondary: #2563eb;\n    --border-strong: #000000;\n    --border-hairline: #000000;\n    --grid-line: rgba(0, 0, 0, 0.06);\n    --shadow-card: 10px 10px 0px #000000;\n  }\n\n  /* Surface Aspect-Ratio Presets */\n  [data-surface=\"xhs\"]      { --card-w: 900px;  --card-h: 1200px; --card-pad: 56px 56px; }\n  [data-surface=\"poster\"]   { --card-w: 1080px; --card-h: 1920px; --card-pad: 88px 72px; }\n  [data-surface=\"square\"]   { --card-w: 1080px; --card-h: 1080px; --card-pad: 60px 60px; }\n  [data-surface=\"wechat\"]   { --card-w: 2100px; --card-h: 900px;  --card-pad: 48px 72px; }\n  [data-surface=\"twitter\"]  { --card-w: 1200px; --card-h: 675px;  --card-pad: 40px 56px; }\n  [data-surface=\"adaptive\"] { --card-w: 840px;  --card-h: auto;   --card-pad: 56px 52px; }\n\n  * {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n  }\n\n  body {\n    background-color: var(--bg-workbench);\n    color: var(--text-primary);\n    font-family: var(--font-sans);\n    min-height: 100vh;\n    padding: 88px 24px 72px;\n    transition: background-color 0.2s ease;\n    -webkit-font-smoothing: antialiased;\n  }\n  body.clean-mode {\n    padding: 0;\n  }\n  body.clean-mode .workbench-bar {\n    display: none !important;\n  }\n\n  /* Interactive Workbench Toolbar */\n  .workbench-bar {\n    position: fixed;\n    top: 16px;\n    left: 50%;\n    transform: translateX(-50%);\n    z-index: 1000;\n    display: flex;\n    align-items: center;\n    gap: 12px;\n    padding: 10px 18px;\n    background: rgba(15, 16, 20, 0.9);\n    backdrop-filter: blur(12px);\n    border: 1px solid rgba(255, 255, 255, 0.14);\n    border-radius: 999px;\n    color: #f8fafc;\n    font-size: 12px;\n    font-family: var(--font-mono);\n    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);\n    white-space: nowrap;\n  }\n  .workbench-bar select,\n  .workbench-bar button {\n    background: rgba(255, 255, 255, 0.08);\n    color: #f8fafc;\n    border: 1px solid rgba(255, 255, 255, 0.18);\n    padding: 5px 12px;\n    border-radius: 999px;\n    font-size: 12px;\n    font-family: var(--font-mono);\n    cursor: pointer;\n  }\n  .workbench-bar button:hover,\n  .workbench-bar select:hover {\n    background: rgba(255, 255, 255, 0.18);\n  }\n\n  /* Stage Layout (4A: Scrolling Stack by Default) */\n  .card-stage {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 48px;\n  }\n  .card-stage.grid-view {\n    flex-direction: row;\n    flex-wrap: wrap;\n    justify-content: center;\n    align-items: flex-start;\n  }\n\n  /* Individual Card Canvas */\n  .card-canvas {\n    width: var(--card-w);\n    height: var(--card-h);\n    min-height: 600px;\n    background-color: var(--bg-canvas);\n    background-image:\n      linear-gradient(var(--grid-line) 1px, transparent 1px),\n      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);\n    background-size: 36px 36px;\n    color: var(--text-primary);\n    border: 2px solid var(--border-strong);\n    padding: var(--card-pad);\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    overflow: hidden;\n    box-shadow: var(--shadow-card);\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* Axis D3: Luxury Dark Ledger Corner Brackets */\n  .card-corner {\n    position: absolute;\n    width: 18px;\n    height: 18px;\n    pointer-events: none;\n    z-index: 4;\n  }\n  .corner-tl { top: 18px; left: 18px; border-top: 2px solid var(--accent-primary); border-left: 2px solid var(--accent-primary); }\n  .corner-tr { top: 18px; right: 18px; border-top: 2px solid var(--accent-primary); border-right: 2px solid var(--accent-primary); }\n  .corner-bl { bottom: 18px; left: 18px; border-bottom: 2px solid var(--accent-primary); border-left: 2px solid var(--accent-primary); }\n  .corner-br { bottom: 18px; right: 18px; border-bottom: 2px solid var(--accent-primary); border-right: 2px solid var(--accent-primary); }\n\n  /* Axis D5: Running Metadata Header & Footer (3A: With Meta) */\n  .card-meta-header,\n  .card-meta-footer {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    font-family: var(--font-mono);\n    font-size: 13px;\n    letter-spacing: 0.08em;\n    color: var(--text-muted);\n    position: relative;\n    z-index: 2;\n  }\n  .card-meta-header {\n    padding-bottom: 18px;\n    border-bottom: 1px solid var(--border-hairline);\n  }\n  .card-meta-footer {\n    padding-top: 18px;\n    border-top: 1px solid var(--border-hairline);\n  }\n  .meta-tag {\n    display: inline-flex;\n    align-items: center;\n    gap: 8px;\n    color: var(--accent-primary);\n    font-weight: 600;\n  }\n  .meta-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background-color: var(--accent-primary);\n    display: inline-block;\n  }\n\n  /* Main Body Wrapper inside Card */\n  .card-body {\n    flex: 1;\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    gap: 28px;\n    padding: 28px 0;\n    position: relative;\n    z-index: 2;\n  }\n\n  /* Shared Typography & Callout Components */\n  .eyebrow {\n    font-family: var(--font-mono);\n    font-size: 14px;\n    letter-spacing: 0.14em;\n    text-transform: uppercase;\n    color: var(--accent-primary);\n    font-weight: 600;\n  }\n  .h-display {\n    font-family: var(--font-display);\n    font-size: 64px;\n    font-weight: 900;\n    line-height: 1.18;\n    letter-spacing: -0.02em;\n    color: var(--text-primary);\n  }\n  .h-section {\n    font-family: var(--font-display);\n    font-size: 42px;\n    font-weight: 800;\n    line-height: 1.24;\n    letter-spacing: -0.015em;\n    color: var(--text-primary);\n  }\n  .lead-copy {\n    font-size: 23px;\n    line-height: 1.65;\n    color: var(--text-secondary);\n    font-weight: 400;\n  }\n  .callout-box {\n    background-color: var(--bg-callout);\n    border-left: 4px solid var(--accent-primary);\n    border-top: 1px solid var(--border-hairline);\n    border-right: 1px solid var(--border-hairline);\n    border-bottom: 1px solid var(--border-hairline);\n    padding: 24px 28px;\n    display: flex;\n    flex-direction: column;\n    gap: 10px;\n  }\n  .callout-box.alert {\n    border-left-color: var(--accent-secondary);\n  }\n\n  /* =========================================================\n     L01: Typographic Hero Cover\n     ========================================================= */\n  .hero-wrap {\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    height: 100%;\n    gap: 32px;\n  }\n  .hero-badge-row {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n  }\n  .ledger-pill {\n    font-family: var(--font-mono);\n    font-size: 13px;\n    font-weight: 700;\n    color: var(--accent-primary);\n    border: 1px solid var(--border-strong);\n    background-color: var(--bg-callout);\n    padding: 6px 14px;\n    letter-spacing: 0.1em;\n  }\n  .hero-title-block {\n    display: flex;\n    flex-direction: column;\n    gap: 22px;\n  }\n  .hero-title-accent {\n    color: var(--accent-primary);\n  }\n  .hero-svg-divider {\n    width: 100%;\n    height: 56px;\n    display: block;\n    color: var(--accent-primary);\n  }\n  .hero-kpi-strip {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    border: 1px solid var(--border-hairline);\n    background-color: var(--bg-surface);\n  }\n  .hero-kpi-cell {\n    padding: 22px 24px;\n    border-right: 1px solid var(--border-hairline);\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n  }\n  .hero-kpi-cell:last-child {\n    border-right: none;\n  }\n  .kpi-label {\n    font-family: var(--font-mono);\n    font-size: 13px;\n    color: var(--text-muted);\n    letter-spacing: 0.06em;\n  }\n  .kpi-val {\n    font-family: var(--font-mono);\n    font-size: 32px;\n    font-weight: 700;\n    color: var(--text-primary);\n    line-height: 1.15;\n  }\n  .kpi-val.gold {\n    color: var(--accent-primary);\n  }\n  .kpi-val.alert {\n    color: var(--accent-secondary);\n  }\n\n  /* =========================================================\n     L06: Metric & KPI Tower\n     ========================================================= */\n  .metric-tower {\n    display: flex;\n    flex-direction: column;\n    gap: 28px;\n    height: 100%;\n    justify-content: center;\n  }\n  .hero-number-panel {\n    background-color: var(--bg-surface);\n    border: 1px solid var(--border-hairline);\n    border-top: 3px solid var(--accent-primary);\n    padding: 36px 36px 32px;\n    display: flex;\n    flex-direction: column;\n    gap: 12px;\n    position: relative;\n  }\n  .giant-figure {\n    font-family: var(--font-mono);\n    font-size: 86px;\n    font-weight: 700;\n    line-height: 1.05;\n    letter-spacing: -0.03em;\n    color: var(--accent-primary);\n  }\n  .giant-unit {\n    font-size: 30px;\n    font-weight: 600;\n    color: var(--text-secondary);\n    margin-left: 10px;\n  }\n  .ratio-section {\n    display: flex;\n    flex-direction: column;\n    gap: 16px;\n  }\n  .ratio-header {\n    display: flex;\n    justify-content: space-between;\n    align-items: baseline;\n    font-family: var(--font-mono);\n    font-size: 15px;\n    color: var(--text-secondary);\n  }\n  .stacked-bar {\n    width: 100%;\n    height: 44px;\n    display: flex;\n    border: 1px solid var(--border-strong);\n    background-color: var(--bg-surface);\n    padding: 4px;\n    gap: 4px;\n  }\n  .bar-seg-sub {\n    width: 68%;\n    background-color: var(--accent-primary);\n    color: var(--bg-canvas);\n    display: flex;\n    align-items: center;\n    justify-content: flex-start;\n    padding-left: 16px;\n    font-family: var(--font-mono);\n    font-weight: 700;\n    font-size: 16px;\n  }\n  .bar-seg-one {\n    width: 32%;\n    background-color: var(--bg-callout);\n    border: 1px solid var(--border-hairline);\n    color: var(--text-primary);\n    display: flex;\n    align-items: center;\n    justify-content: flex-end;\n    padding-right: 14px;\n    font-family: var(--font-mono);\n    font-weight: 700;\n    font-size: 16px;\n  }\n  .split-two-col {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 20px;\n  }\n  .ledger-card {\n    background-color: var(--bg-surface);\n    border: 1px solid var(--border-hairline);\n    padding: 26px;\n    display: flex;\n    flex-direction: column;\n    gap: 12px;\n  }\n  .ledger-card-num {\n    font-family: var(--font-mono);\n    font-size: 46px;\n    font-weight: 700;\n    line-height: 1.1;\n    color: var(--text-primary);\n  }\n  .ledger-card-num.gold {\n    color: var(--accent-primary);\n  }\n  .ledger-card-title {\n    font-size: 22px;\n    font-weight: 700;\n    color: var(--text-primary);\n  }\n  .ledger-card-desc {\n    font-size: 17px;\n    line-height: 1.65;\n    color: var(--text-secondary);\n  }\n\n  /* =========================================================\n     L04: Split Comparison / Before-After\n     ========================================================= */\n  .comparison-layout {\n    display: flex;\n    flex-direction: column;\n    gap: 26px;\n    height: 100%;\n    justify-content: center;\n  }\n  .vs-grid {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 20px;\n  }\n  .vs-panel {\n    background-color: var(--bg-surface);\n    border: 1px solid var(--border-hairline);\n    padding: 28px 26px;\n    display: flex;\n    flex-direction: column;\n    gap: 16px;\n  }\n  .vs-panel.trap {\n    border-top: 4px solid var(--accent-secondary);\n  }\n  .vs-panel.anchor {\n    border-top: 4px solid var(--accent-primary);\n  }\n  .vs-badge {\n    font-family: var(--font-mono);\n    font-size: 13px;\n    font-weight: 700;\n    letter-spacing: 0.08em;\n    display: inline-flex;\n    align-items: center;\n    gap: 8px;\n  }\n  .vs-badge.trap { color: var(--accent-secondary); }\n  .vs-badge.anchor { color: var(--accent-primary); }\n  .vs-heading {\n    font-size: 28px;\n    font-weight: 800;\n    line-height: 1.3;\n    color: var(--text-primary);\n  }\n  .vs-text {\n    font-size: 18px;\n    line-height: 1.65;\n    color: var(--text-secondary);\n  }\n  .impact-panel {\n    background-color: var(--bg-surface);\n    border: 1px solid var(--border-hairline);\n    border-left: 4px solid var(--accent-primary);\n    padding: 28px 30px;\n    display: grid;\n    grid-template-columns: 1.15fr 0.85fr;\n    gap: 24px;\n    align-items: center;\n  }\n  .impact-metrics {\n    display: flex;\n    flex-direction: column;\n    gap: 14px;\n  }\n  .impact-stat-row {\n    display: flex;\n    align-items: baseline;\n    gap: 14px;\n  }\n  .impact-big {\n    font-family: var(--font-mono);\n    font-size: 52px;\n    font-weight: 700;\n    color: var(--accent-primary);\n    line-height: 1;\n  }\n  .impact-label {\n    font-size: 20px;\n    font-weight: 700;\n    color: var(--text-primary);\n  }\n  .impact-svg-box {\n    width: 100%;\n    height: 140px;\n    border: 1px solid var(--border-hairline);\n    background-color: var(--bg-callout);\n    padding: 12px;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n  }\n\n  /* =========================================================\n     L12: Summary & CTA Outro\n     ========================================================= */\n  .outro-layout {\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    height: 100%;\n    gap: 28px;\n  }\n  .takeaway-list {\n    display: flex;\n    flex-direction: column;\n    gap: 16px;\n  }\n  .takeaway-row {\n    display: grid;\n    grid-template-columns: 64px 1fr;\n    align-items: start;\n    gap: 18px;\n    padding: 22px 24px;\n    background-color: var(--bg-surface);\n    border: 1px solid var(--border-hairline);\n  }\n  .takeaway-idx {\n    font-family: var(--font-mono);\n    font-size: 28px;\n    font-weight: 700;\n    color: var(--accent-primary);\n    line-height: 1.2;\n  }\n  .takeaway-content {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n  .takeaway-title {\n    font-size: 22px;\n    font-weight: 700;\n    color: var(--text-primary);\n    line-height: 1.35;\n  }\n  .takeaway-desc {\n    font-size: 18px;\n    line-height: 1.65;\n    color: var(--text-secondary);\n  }\n  .closing-quote-box {\n    border: 1px solid var(--border-strong);\n    background-color: var(--bg-callout);\n    padding: 28px 32px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 24px;\n  }\n  .closing-quote-text {\n    font-family: var(--font-serif);\n    font-size: 28px;\n    font-weight: 700;\n    line-height: 1.45;\n    color: var(--text-primary);\n  }\n  .closing-quote-text strong {\n    color: var(--accent-primary);\n  }\n  .seal-svg {\n    width: 84px;\n    height: 84px;\n    flex-shrink: 0;\n    color: var(--accent-primary);\n  }\n\n  /* Responsive Adaptation for Landscape Workbench Surfaces */\n  [data-surface=\"twitter\"] .h-display { font-size: 46px; }\n  [data-surface=\"twitter\"] .h-section { font-size: 32px; }\n  [data-surface=\"twitter\"] .giant-figure { font-size: 60px; }\n  [data-surface=\"twitter\"] .card-body { gap: 16px; padding: 14px 0; }\n  [data-surface=\"twitter\"] .hero-kpi-cell { padding: 14px 18px; }\n  [data-surface=\"twitter\"] .takeaway-row { padding: 12px 16px; }\n  [data-surface=\"wechat\"] .h-display { font-size: 58px; }\n  [data-surface=\"wechat\"] .card-body { gap: 18px; padding: 16px 0; }\n</style>\n</head>\n<body data-surface=\"xhs\" data-theme=\"dark-ledger\">\n  <!-- Interactive Workbench Control Bar -->\n  <nav class=\"workbench-bar\" aria-label=\"Card Workbench Controls\">\n    <span>SURFACE:</span>\n    <select id=\"surface-select\" onchange=\"document.body.dataset.surface = this.value\">\n      <option value=\"xhs\" selected>\u5c0f\u7ea2\u4e66 3:4 (900\u00d71200)</option>\n      <option value=\"poster\">\u6d77\u62a5 9:16 (1080\u00d71920)</option>\n      <option value=\"square\">\u65b9\u56fe 1:1 (1080\u00d71080)</option>\n      <option value=\"wechat\">\u516c\u4f17\u53f7 21:9 (2100\u00d7900)</option>\n      <option value=\"twitter\">\u6a2a\u7248 16:9 (1200\u00d7675)</option>\n      <option value=\"adaptive\">\u957f\u5361 Adaptive (840\u00d7Auto)</option>\n    </select>\n    <span>STYLE PRESET:</span>\n    <select id=\"theme-select\" onchange=\"document.body.dataset.theme = this.value\">\n      <option value=\"dark-ledger\" selected>Luxury Dark Ledger</option>\n      <option value=\"default\">Clean Modern Grid</option>\n      <option value=\"swiss-klein\">Swiss Klein Blue</option>\n      <option value=\"editorial-paper\">Editorial Warm Paper</option>\n      <option value=\"neo-brutal\">Neo-Brutalist Pop</option>\n    </select>\n    <button onclick=\"document.querySelector('.card-stage').classList.toggle('grid-view')\">Toggle Grid/Stack</button>\n    <button onclick=\"document.body.classList.toggle('clean-mode')\">Clean Export Mode (ESC)</button>\n  </nav>\n\n  <main class=\"card-stage\">\n    <!-- CARD 01 \u00b7 L01: Typographic Hero Cover -->\n    <article class=\"card-canvas\" id=\"card-01\" data-skeleton=\"L01\">\n      <span class=\"card-corner corner-tl\"></span>\n      <span class=\"card-corner corner-tr\"></span>\n      <span class=\"card-corner corner-bl\"></span>\n      <span class=\"card-corner corner-br\"></span>\n\n      <header class=\"card-meta-header\">\n        <span class=\"meta-tag\"><span class=\"meta-dot\"></span>LEDGER // Q3-REVIEW</span>\n        <span>INDIE PRODUCT RETROSPECTIVE</span>\n        <span>FILE 01 / 04</span>\n      </header>\n\n      <div class=\"card-body\">\n        <div class=\"hero-wrap\">\n          <div class=\"hero-badge-row\">\n            <span class=\"ledger-pill\">Q3 \u72ec\u7acb\u4ea7\u54c1\u8425\u6536\u590d\u76d8</span>\n            <span class=\"eyebrow\">QUARTERLY LEDGER BRIEF</span>\n          </div>\n\n          <div class=\"hero-title-block\">\n            <h1 class=\"h-display\">\n              Q3 \u603b\u6536\u5165 <span class=\"hero-title-accent\">42,800 \u5143</span>\uff1a<br>\n              \u76ef\u7d27\u4ed8\u8d39\u56de\u672c\u5468\u671f\uff0c<br>\n              \u7528\u4ea7\u54c1\u51cf\u6cd5\u6362\u6548\u7387\n            </h1>\n            <p class=\"lead-copy\">\n              \u4e0d\u9760\u865a\u8363\u6307\u6807\u7c89\u9970\u8d26\u9762\u3002\u672c\u5b63\u590d\u76d8\u805a\u7126\u771f\u5b9e\u6536\u5165\u7ed3\u6784\u62c6\u89e3\u3001\u4ed8\u8d39\u56de\u672c\u5468\u671f\u7eaa\u5f8b\uff0c\u4ee5\u53ca\u780d\u6389\u4f4e\u9891\u529f\u80fd\u540e\u7684\u670d\u52a1\u51cf\u8d1f\u5b9e\u6548\u3002\n            </p>\n          </div>\n\n          <!-- Parametric SVG Geometric Divider -->\n          <svg class=\"hero-svg-divider\" viewBox=\"0 0 788 56\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n            <line x1=\"0\" y1=\"28\" x2=\"788\" y2=\"28\" stroke=\"var(--border-hairline)\" stroke-width=\"1\"/>\n            <line x1=\"0\" y1=\"28\" x2=\"536\" y2=\"28\" stroke=\"var(--accent-primary)\" stroke-width=\"2.5\"/>\n            <circle cx=\"536\" cy=\"28\" r=\"14\" stroke=\"var(--accent-primary)\" stroke-width=\"1.5\" fill=\"var(--bg-canvas)\"/>\n            <circle cx=\"536\" cy=\"28\" r=\"4\" fill=\"var(--accent-primary)\"/>\n            <rect x=\"610\" y=\"16\" width=\"24\" height=\"24\" stroke=\"var(--border-hairline)\" stroke-width=\"1.5\"/>\n            <line x1=\"610\" y1=\"16\" x2=\"634\" y2=\"40\" stroke=\"var(--accent-primary)\" stroke-width=\"1.2\"/>\n            <path d=\"M680 28 H788 M720 18 V38 M754 22 V34\" stroke=\"var(--border-hairline)\" stroke-width=\"1.5\"/>\n          </svg>\n\n          <div class=\"hero-kpi-strip\">\n            <div class=\"hero-kpi-cell\">\n              <span class=\"kpi-label\">Q3 \u603b\u6536\u5165</span>\n              <span class=\"kpi-val gold\">42,800 \u5143</span>\n            </div>\n            <div class=\"hero-kpi-cell\">\n              <span class=\"kpi-label\">\u8ba2\u9605\u5236\u5360\u6bd4</span>\n              <span class=\"kpi-val\">68%</span>\n            </div>\n            <div class=\"hero-kpi-cell\">\n              <span class=\"kpi-label\">\u5ba2\u670d\u5de5\u5355\u964d\u5e45</span>\n              <span class=\"kpi-val alert\">-41%</span>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <footer class=\"card-meta-footer\">\n        <span>SOURCE: Q3 \u72ec\u7acb\u4ea7\u54c1\u8425\u6536\u590d\u76d8</span>\n        <span>01 / 04 \u00b7 \u8425\u6536\u7ed3\u6784\u4e0e\u51cf\u6cd5\u590d\u76d8</span>\n      </footer>\n    </article>\n\n    <!-- CARD 02 \u00b7 L06: Metric & KPI Tower -->\n    <article class=\"card-canvas\" id=\"card-02\" data-skeleton=\"L06\">\n      <span class=\"card-corner corner-tl\"></span>\n      <span class=\"card-corner corner-tr\"></span>\n      <span class=\"card-corner corner-bl\"></span>\n      <span class=\"card-corner corner-br\"></span>\n\n      <header class=\"card-meta-header\">\n        <span class=\"meta-tag\"><span class=\"meta-dot\"></span>02 // REVENUE BREAKDOWN</span>\n        <span>Q3 \u6536\u5165\u7ed3\u6784\u8d26\u672c</span>\n        <span>FILE 02 / 04</span>\n      </header>\n\n      <div class=\"card-body\">\n        <div class=\"metric-tower\">\n          <div class=\"hero-number-panel\">\n            <span class=\"eyebrow\">Q3 TOTAL REVENUE \u00b7 \u5b63\u5ea6\u603b\u8425\u6536</span>\n            <div class=\"giant-figure\">42,800<span class=\"giant-unit\">\u5143</span></div>\n            <p class=\"lead-copy\" style=\"font-size: 19px;\">\n              Q3 \u72ec\u7acb\u4ea7\u54c1\u5b9e\u6536\u603b\u989d\uff0c\u7531\u201c\u8ba2\u9605\u5236\u201d\u4e0e\u201c\u4e00\u6b21\u6027\u4e70\u65ad\u201d\u53cc\u8f68\u6784\u6210\u3002\n            </p>\n          </div>\n\n          <div class=\"ratio-section\">\n            <div class=\"ratio-header\">\n              <span>\u6536\u5165\u6a21\u5f0f\u6784\u6210\u6bd4\u4f8b</span>\n              <span>\u8ba2\u9605\u5236 68% : \u4e00\u6b21\u6027\u4e70\u65ad 32%</span>\n            </div>\n            <div class=\"stacked-bar\" role=\"img\" aria-label=\"\u8ba2\u9605\u5236\u5360 68%\uff0c\u4e00\u6b21\u6027\u4e70\u65ad\u5360 32%\">\n              <div class=\"bar-seg-sub\">\u8ba2\u9605\u5236 68%</div>\n              <div class=\"bar-seg-one\">\u4e70\u65ad 32%</div>\n            </div>\n          </div>\n\n          <div class=\"split-two-col\">\n            <div class=\"ledger-card\">\n              <span class=\"eyebrow\">RECURRING BASE</span>\n              <div class=\"ledger-card-num gold\">68%</div>\n              <div class=\"ledger-card-title\">\u8ba2\u9605\u5236\u6536\u5165</div>\n              <p class=\"ledger-card-desc\">\n                \u6784\u6210 Q3 \u603b\u6536\u5165\u7684\u4e3b\u4f53\u4efd\u989d\uff0c\u51b3\u5b9a\u4e86\u4ea7\u54c1\u957f\u671f\u7559\u5b58\u4e0e\u73b0\u91d1\u6d41\u7684\u53ef\u9884\u671f\u6027\u3002\n              </p>\n            </div>\n            <div class=\"ledger-card\">\n              <span class=\"eyebrow\">ONE-TIME LICENSE</span>\n              <div class=\"ledger-card-num\">32%</div>\n              <div class=\"ledger-card-title\">\u4e00\u6b21\u6027\u4e70\u65ad</div>\n              <p class=\"ledger-card-desc\">\n                \u8d21\u732e\u8fd1\u4e09\u5206\u4e4b\u4e00\u8425\u6536\uff0c\u6709\u6548\u964d\u4f4e\u90e8\u5206\u5bf9\u8ba2\u9605\u5236\u6297\u62d2\u7528\u6237\u7684\u521d\u6b21\u4ed8\u8d39\u95e8\u69db\u3002\n              </p>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <footer class=\"card-meta-footer\">\n        <span>LEDGER METRICS \u00b7 STRICTLY VERIFIED</span>\n        <span>02 / 04 \u00b7 \u6536\u5165\u6784\u6210\u62c6\u89e3</span>\n      </footer>\n    </article>\n\n    <!-- CARD 03 \u00b7 L04: Split Comparison / Before-After -->\n    <article class=\"card-canvas\" id=\"card-03\" data-skeleton=\"L04\">\n      <span class=\"card-corner corner-tl\"></span>\n      <span class=\"card-corner corner-tr\"></span>\n      <span class=\"card-corner corner-bl\"></span>\n      <span class=\"card-corner corner-br\"></span>\n\n      <header class=\"card-meta-header\">\n        <span class=\"meta-tag\"><span class=\"meta-dot\"></span>03 // CORE LESSON & PRUNING</span>\n        <span>\u6838\u5fc3\u6559\u8bad\u4e0e\u529f\u80fd\u51cf\u6cd5</span>\n        <span>FILE 03 / 04</span>\n      </header>\n\n      <div class=\"card-body\">\n        <div class=\"comparison-layout\">\n          <div>\n            <span class=\"eyebrow\">CORE OPERATING DISCIPLINE</span>\n            <h2 class=\"h-section\" style=\"margin-top: 8px;\">\u6838\u5fc3\u6559\u8bad\uff1a\u62d2\u7edd\u865a\u8363\u6307\u6807\uff0c\u505a\u51cf\u6cd5</h2>\n          </div>\n\n          <div class=\"vs-grid\">\n            <div class=\"vs-panel trap\">\n              <span class=\"vs-badge trap\">\u2715 \u865a\u8363\u9677\u9631 \u00b7 AVOID</span>\n              <h3 class=\"vs-heading\">\u4e0d\u8981\u7528\u514d\u8d39\u7528\u6237\u6570\u81ea\u55e8</h3>\n              <p class=\"vs-text\">\n                \u5e9e\u5927\u7684\u514d\u8d39\u6ce8\u518c\u91cf\u5bb9\u6613\u5236\u9020\u589e\u957f\u5e7b\u89c9\uff0c\u4f46\u65e0\u6cd5\u76f4\u63a5\u8f6c\u5316\u4e3a\u53ef\u6301\u7eed\u7684\u7814\u53d1\u4e0e\u8fd0\u7ef4\u73b0\u91d1\u6d41\u3002\n              </p>\n            </div>\n            <div class=\"vs-panel anchor\">\n              <span class=\"vs-badge anchor\">\u2713 \u6838\u5fc3\u951a\u70b9 \u00b7 FOCUS</span>\n              <h3 class=\"vs-heading\">\u76ef\u7d27\u4ed8\u8d39\u56de\u672c\u5468\u671f</h3>\n              <p class=\"vs-text\">\n                \u628a\u6ce8\u610f\u529b\u4ece\u5355\u7eaf\u7684\u7528\u6237\u89c4\u6a21\u62c9\u56de\u5230\u4ed8\u8d39\u8f6c\u5316\u4e0e\u56de\u672c\u6548\u7387\uff0c\u624d\u662f\u72ec\u7acb\u4ea7\u54c1\u6d3b\u4e0b\u53bb\u7684\u5173\u952e\u3002\n              </p>\n            </div>\n          </div>\n\n          <div class=\"impact-panel\">\n            <div class=\"impact-metrics\">\n              <span class=\"eyebrow\">PRODUCT PRUNING RESULT</span>\n              <div class=\"impact-stat-row\">\n                <span class=\"impact-big\">-3 \u4e2a</span>\n                <span class=\"impact-label\">\u780d\u6389\u4f4e\u9891\u529f\u80fd</span>\n              </div>\n              <div class=\"impact-stat-row\">\n                <span class=\"impact-big\" style=\"color: var(--accent-secondary);\">-41%</span>\n                <span class=\"impact-label\">\u5ba2\u670d\u5de5\u5355\u4e0b\u964d</span>\n              </div>\n              <p class=\"vs-text\" style=\"font-size: 16px;\">\n                \u780d\u6389 3 \u4e2a\u4f4e\u9891\u529f\u80fd\u540e\uff0c\u5ba2\u670d\u5de5\u5355\u4e0b\u964d 41%\uff0c\u7cfb\u7edf\u590d\u6742\u5ea6\u4e0e\u7ef4\u62a4\u6210\u672c\u540c\u6b65\u964d\u4f4e\u3002\n              </p>\n            </div>\n\n            <!-- Parametric SVG Step-Down Impact Chart -->\n            <div class=\"impact-svg-box\">\n              <svg viewBox=\"0 0 260 110\" width=\"100%\" height=\"100%\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-label=\"\u780d\u6389 3 \u4e2a\u4f4e\u9891\u529f\u80fd\u540e\u5ba2\u670d\u5de5\u5355\u4e0b\u964d 41%\">\n                <line x1=\"16\" y1=\"92\" x2=\"244\" y2=\"92\" stroke=\"var(--border-hairline)\" stroke-width=\"1\"/>\n                <line x1=\"16\" y1=\"20\" x2=\"244\" y2=\"20\" stroke=\"var(--border-hairline)\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>\n                <path d=\"M24 26 L96 26 L142 66 L232 66\" stroke=\"var(--accent-primary)\" stroke-width=\"3\"/>\n                <circle cx=\"96\" cy=\"26\" r=\"5\" fill=\"var(--accent-primary)\"/>\n                <circle cx=\"142\" cy=\"66\" r=\"5\" fill=\"var(--accent-secondary)\"/>\n                <line x1=\"119\" y1=\"26\" x2=\"119\" y2=\"66\" stroke=\"var(--accent-secondary)\" stroke-width=\"1.5\" stroke-dasharray=\"3 2\"/>\n                <text x=\"24\" y=\"15\" fill=\"var(--text-muted)\" font-size=\"11\" font-family=\"JetBrains Mono, monospace\">\u5de5\u5355\u57fa\u51c6</text>\n                <text x=\"150\" y=\"54\" fill=\"var(--accent-secondary)\" font-size=\"13\" font-weight=\"700\" font-family=\"JetBrains Mono, monospace\">-41% \u5de5\u5355</text>\n                <text x=\"144\" y=\"84\" fill=\"var(--text-muted)\" font-size=\"11\" font-family=\"JetBrains Mono, monospace\">\u780d\u6389 3 \u4e2a\u4f4e\u9891\u529f\u80fd\u540e</text>\n              </svg>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <footer class=\"card-meta-footer\">\n        <span>PRUNING: 3 FEATURES REMOVED \u2192 -41% TICKETS</span>\n        <span>03 / 04 \u00b7 \u7ecf\u8425\u6559\u8bad\u5bf9\u6bd4</span>\n      </footer>\n    </article>\n\n    <!-- CARD 04 \u00b7 L12: Summary & CTA Outro -->\n    <article class=\"card-canvas\" id=\"card-04\" data-skeleton=\"L12\">\n      <span class=\"card-corner corner-tl\"></span>\n      <span class=\"card-corner corner-tr\"></span>\n      <span class=\"card-corner corner-bl\"></span>\n      <span class=\"card-corner corner-br\"></span>\n\n      <header class=\"card-meta-header\">\n        <span class=\"meta-tag\"><span class=\"meta-dot\"></span>04 // CLOSING LEDGER SUMMARY</span>\n        <span>Q3 \u590d\u76d8\u4e09\u6761\u94c1\u5f8b</span>\n        <span>FILE 04 / 04</span>\n      </header>\n\n      <div class=\"card-body\">\n        <div class=\"outro-layout\">\n          <div>\n            <span class=\"eyebrow\">Q3 TAKEAWAY CHECKLIST</span>\n            <h2 class=\"h-section\" style=\"margin-top: 8px;\">\u72ec\u7acb\u4ea7\u54c1 Q3 \u8425\u6536\u590d\u76d8\u5907\u5fd8\u5f55</h2>\n          </div>\n\n          <div class=\"takeaway-list\">\n            <div class=\"takeaway-row\">\n              <span class=\"takeaway-idx\">01</span>\n              <div class=\"takeaway-content\">\n                <div class=\"takeaway-title\">\u8425\u6536\u7ed3\u6784\uff1a42,800 \u5143\u53cc\u8f68\u76d8\u9762</div>\n                <div class=\"takeaway-desc\">\u8ba2\u9605\u5236\u5360 68% \u7a33\u4f4f\u57fa\u672c\u76d8\uff0c\u4e00\u6b21\u6027\u4e70\u65ad\u5360 32% \u627f\u63a5\u975e\u8ba2\u9605\u504f\u597d\u7528\u6237\u3002</div>\n              </div>\n            </div>\n\n            <div class=\"takeaway-row\">\n              <span class=\"takeaway-idx\">02</span>\n              <div class=\"takeaway-content\">\n                <div class=\"takeaway-title\">\u589e\u957f\u6212\u5f8b\uff1a\u76ef\u7d27\u4ed8\u8d39\u56de\u672c\u5468\u671f</div>\n                <div class=\"takeaway-desc\">\u505c\u6b62\u7528\u514d\u8d39\u7528\u6237\u6570\u81ea\u55e8\uff0c\u6240\u6709\u83b7\u5ba2\u4e0e\u4ea7\u54c1\u52a8\u4f5c\u56f4\u7ed5\u56de\u672c\u5468\u671f\u6821\u51c6\u3002</div>\n              </div>\n            </div>\n\n            <div class=\"takeaway-row\">\n              <span class=\"takeaway-idx\">03</span>\n              <div class=\"takeaway-content\">\n                <div class=\"takeaway-title\">\u529f\u80fd\u51cf\u6cd5\uff1a\u780d\u6389 3 \u4e2a\u4f4e\u9891\u529f\u80fd</div>\n                <div class=\"takeaway-desc\">\u4e3b\u52a8\u505a\u51cf\u6cd5\u540e\uff0c\u5ba2\u670d\u5de5\u5355\u4e0b\u964d 41%\uff0c\u628a\u7cbe\u529b\u7559\u7ed9\u771f\u6b63\u4ea7\u751f\u4ed8\u8d39\u7684\u6838\u5fc3\u529f\u80fd\u3002</div>\n              </div>\n            </div>\n          </div>\n\n          <div class=\"closing-quote-box\">\n            <p class=\"closing-quote-text\">\n              \u4e0d\u8981\u7528\u514d\u8d39\u7528\u6237\u6570\u81ea\u55e8\uff0c<br>\n              <strong>\u76ef\u7d27\u4ed8\u8d39\u56de\u672c\u5468\u671f</strong>\uff1b<br>\n              \u7cbe\u7b80\u4f4e\u9891\u529f\u80fd\uff0c\u5c31\u662f\u63d0\u5347\u5229\u6da6\u7387\u3002\n            </p>\n            <!-- Parametric SVG Seal Stamp -->\n            <svg class=\"seal-svg\" viewBox=\"0 0 84 84\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n              <circle cx=\"42\" cy=\"42\" r=\"39\" stroke=\"var(--accent-primary)\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/>\n              <circle cx=\"42\" cy=\"42\" r=\"31\" stroke=\"var(--accent-primary)\" stroke-width=\"1\"/>\n              <text x=\"42\" y=\"38\" text-anchor=\"middle\" fill=\"var(--accent-primary)\" font-size=\"13\" font-weight=\"700\" font-family=\"JetBrains Mono, monospace\">Q3</text>\n              <text x=\"42\" y=\"54\" text-anchor=\"middle\" fill=\"var(--text-secondary)\" font-size=\"10\" font-weight=\"600\" font-family=\"JetBrains Mono, monospace\">VERIFIED</text>\n            </svg>\n          </div>\n        </div>\n      </div>\n\n      <footer class=\"card-meta-footer\">\n        <span>ARCHIVE: Q3-INDIE-REVENUE-LEDGER</span>\n        <span>04 / 04 \u00b7 END OF REPORT</span>\n      </footer>\n    </article>\n  </main>\n\n  <script>\n    if (new URLSearchParams(location.search).get('clean') === '1') {\n      document.body.classList.add('clean-mode');\n    }\n    window.addEventListener('keydown', (e) => {\n      if (e.key === 'Escape') document.body.classList.toggle('clean-mode');\n    });\n  </script>\n</body>\n</html>\n"}, {"name": "response.md", "type": "text", "content": "\u5df2\u4e25\u683c\u6309\u7167\u914d\u7f6e **1A, 2B, 3A, 4A, 5A** \u751f\u6210\u5b8c\u6574\u5355\u6587\u4ef6 HTML \u5361\u7247\u5de5\u4f5c\u53f0\uff0c\u4e14\u6240\u6709\u6570\u636e\u5747\u4e25\u683c\u5fe0\u4e8e\u539f\u6587\uff08Q3\u3001\u603b\u6536\u5165 42,800 \u5143\u3001\u8ba2\u9605\u5236 68%\u3001\u4e00\u6b21\u6027\u4e70\u65ad 32%\u3001\u780d\u6389 3 \u4e2a\u4f4e\u9891\u529f\u80fd\u3001\u5ba2\u670d\u5de5\u5355\u4e0b\u964d 41%\uff09\uff0c\u672a\u5f15\u5165\u4efb\u4f55\u865a\u6784\u7edf\u8ba1\u6570\u636e\u3002\n\n### \u4fdd\u5b58\u8def\u5f84\n- [cards-output.html](file:///Users/nickyang/Documents/projetcs/self/ai-skills/workspaces/infinite-html-card-studio/iteration-1/eval-1/with_skill/run-1/outputs/cards-output.html)\n\n### Style Lock \u5750\u6807\uff085D \u6b63\u4ea4\u98ce\u683c\u9501\uff09\n- **\u914d\u7f6e\u6620\u5c04**\uff1a`1A` \u5c0f\u7ea2\u4e66 3:4 (`900\u00d71200`) / `2B` Luxury Dark Ledger (`dark-ledger`) / `3A` With Meta\uff08\u4fdd\u7559\u5929\u5934\u5e95\u680f\u5143\u6570\u636e\uff09 / `4A` Scrolling Stack\uff08\u5782\u76f4\u7011\u5e03\u6d41\uff09 / `5A` Pure Parametric SVG Vector Graphics\uff08\u7eaf\u53c2\u6570\u5316\u77e2\u91cf\u51e0\u4f55\u56fe\u5f62\uff09\n- **Archetype (A)**\uff1a`A3: Luxury Dark Ledger`\uff08\u6697\u9ed1\u8d26\u672c\uff0c\u542b `.card-corner` \u56db\u89d2\u91d1\u7ebf\u89d2\u6807\u4e0e\u5de6\u8fb9\u6846\u9ad8\u4eae\u9762\u677f\uff09\n- **Color Tokens (B)**\uff1a`B2: Obsidian & Precious Metal`\uff08`#121316` \u6697\u66dc\u753b\u5e03\u3001`#d4af37` \u91d1\u5c5e\u6d41\u91d1\u4e3b\u5f3a\u8c03\u3001`#e53935` \u8b66\u793a\u7ea2\u8f85\u52a9\u5f3a\u8c03\uff09\n- **Skeleton Sequence (C)**\uff1a`L01`\uff08\u5de8\u5b57\u62a5\u5c01\u9762\uff09\u2192 `L06`\uff08\u6838\u5fc3\u6570\u636e\u51b2\u51fb\u5854\uff09\u2192 `L04`\uff08\u7ea2\u9ed1\u6b63\u53cd\u5bf9\u6bd4\u5361\uff09\u2192 `L12`\uff08\u6536\u5c3e\u590d\u76d8\u5907\u5fd8\u5f55\u5361\uff09\uff0c\u5171 4 \u5f20\u4e14\u76f8\u90bb\u9aa8\u67b6\u96f6\u91cd\u590d\n- **Texture & Ornament (D)**\uff1a`D1` \u5750\u6807\u7f51\u683c\u80cc\u666f + `D3` \u56db\u89d2\u6846\u7ebf + `D5` \u8d26\u672c\u5929\u5934/\u9875\u7801\u89d2\u6807 + \u5185\u8054 SVG \u51e0\u4f55\u5206\u5272\u7ebf/\u9636\u68af\u56fe/\u5370\u7ae0\n- **Typography & Density (E)**\uff1a`Space Grotesk` + `Noto Sans SC` + `JetBrains Mono`\uff08`tabular-nums` \u7b49\u5bbd\u6570\u5b57\uff09\uff0c\u4e2d\u7b49\u5bc6\u5ea6\u8d26\u672c\u6392\u7248\n"}], "grading": {"summary": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5}, "expectations": [{"text": "\u5305\u542b\u5b8c\u6574 Workbench \u63a7\u5236\u680f\u4e0e dark-ledger / xhs \u5c5e\u6027", "passed": true, "evidence": "Found all required tokens ['workbench-bar', 'data-surface=\"xhs\"', 'data-theme=\"dark-ledger\"'] in outputs"}, {"text": "\u58f0\u660e :root CSS \u4ee4\u724c\u7cfb\u7edf\u4e0e Critique Stamp \u8d28\u91cf\u5370\u7ae0", "passed": true, "evidence": "Found all required tokens [':root', '--bg-canvas', '--accent-primary', 'Critique Stamp'] in outputs"}, {"text": "\u591a\u5f20\u5361\u7247\u6ce8\u518c\u4e86\u81f3\u5c11 2 \u79cd\u4e0d\u540c\u7684 data-skeleton \u9aa8\u67b6", "passed": true, "evidence": "Found 4 unique skeletons: ['L01', 'L04', 'L06', 'L12'] (sequence: ['L01', 'L06', 'L04', 'L12'])"}, {"text": "\u5fe0\u5b9e\u4fdd\u7559\u539f\u6587\u6838\u5fc3\u771f\u5b9e\u6570\u5b57 (42,800 / 68% / 32% / 41%)", "passed": true, "evidence": "Matched all patterns: ['42,800', '68%', '32%', '41%']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}]}}, {"id": "eval-1-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "cards-output.html", "type": "text", "content": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Q3 \u72ec\u7acb\u4ea7\u54c1\u8425\u6536\u590d\u76d8 \u2014 \u4fe1\u606f\u5361\u7247\u96c6</title>\n  <style>\n    :root {\n      --bg-canvas: #f3f1ec;\n      --bg-dot: rgba(24, 24, 27, 0.08);\n      --card-bg: #ffffff;\n      --card-surface: #f8f7f4;\n      --ink-primary: #141413;\n      --ink-secondary: #52524e;\n      --ink-muted: #85857e;\n      --border-subtle: rgba(20, 20, 19, 0.1);\n      --accent-primary: #1b4d3e;\n      --accent-primary-soft: rgba(27, 77, 62, 0.1);\n      --accent-secondary: #c26d38;\n      --accent-secondary-soft: rgba(194, 109, 56, 0.12);\n      --accent-alert: #9e3329;\n      --accent-alert-soft: rgba(158, 51, 41, 0.09);\n      --shadow-card: 0 20px 45px -18px rgba(20, 20, 19, 0.14), 0 2px 8px rgba(20, 20, 19, 0.05);\n      --font-sans: -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Helvetica Neue\", sans-serif;\n      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    }\n\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n\n    body {\n      font-family: var(--font-sans);\n      background-color: var(--bg-canvas);\n      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);\n      background-size: 20px 20px;\n      color: var(--ink-primary);\n      min-height: 100vh;\n      line-height: 1.5;\n      -webkit-font-smoothing: antialiased;\n    }\n\n    /* \u9876\u90e8\u753b\u5e03\u5de5\u5177\u680f */\n    .studio-bar {\n      position: sticky;\n      top: 0;\n      z-index: 50;\n      display: flex;\n      flex-wrap: wrap;\n      align-items: center;\n      justify-content: space-between;\n      gap: 12px;\n      padding: 14px 28px;\n      background: rgba(243, 241, 236, 0.88);\n      backdrop-filter: blur(12px);\n      border-bottom: 1px solid var(--border-subtle);\n    }\n\n    .studio-title-group {\n      display: flex;\n      align-items: center;\n      gap: 12px;\n      flex-wrap: wrap;\n    }\n\n    .studio-title {\n      font-size: 15px;\n      font-weight: 700;\n      letter-spacing: -0.01em;\n    }\n\n    .style-lock-badge {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      font-family: var(--font-mono);\n      font-size: 12px;\n      padding: 4px 10px;\n      border-radius: 999px;\n      background: var(--card-bg);\n      border: 1px solid var(--border-subtle);\n      color: var(--ink-secondary);\n    }\n\n    .style-lock-dot {\n      width: 7px;\n      height: 7px;\n      border-radius: 50%;\n      background: var(--accent-primary);\n    }\n\n    .studio-controls {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n    }\n\n    .btn-control {\n      appearance: none;\n      border: 1px solid var(--border-subtle);\n      background: var(--card-bg);\n      color: var(--ink-secondary);\n      font-family: var(--font-sans);\n      font-size: 12px;\n      font-weight: 600;\n      padding: 6px 12px;\n      border-radius: 8px;\n      cursor: pointer;\n      transition: all 0.15s ease;\n    }\n\n    .btn-control:hover {\n      border-color: var(--ink-primary);\n      color: var(--ink-primary);\n    }\n\n    .btn-control.active {\n      background: var(--ink-primary);\n      color: #ffffff;\n      border-color: var(--ink-primary);\n    }\n\n    /* \u5361\u7247\u753b\u5e03\u5bb9\u5668 */\n    .canvas-stage {\n      max-width: 1380px;\n      margin: 0 auto;\n      padding: 40px 28px 64px;\n    }\n\n    .cards-grid {\n      display: flex;\n      flex-wrap: wrap;\n      justify-content: center;\n      gap: 32px;\n      align-items: stretch;\n    }\n\n    .cards-grid.focus-mode {\n      flex-direction: column;\n      align-items: center;\n    }\n\n    .cards-grid.focus-mode .card-frame {\n      transform: scale(1.06);\n      margin-bottom: 24px;\n    }\n\n    /* \u5355\u5f20\u4fe1\u606f\u5361\u7247 (3:4 \u6bd4\u4f8b) */\n    .card-frame {\n      width: 390px;\n      min-height: 520px;\n      background: var(--card-bg);\n      border: 1px solid var(--border-subtle);\n      border-radius: 20px;\n      box-shadow: var(--shadow-card);\n      padding: 28px;\n      display: flex;\n      flex-direction: column;\n      justify-content: space-between;\n      position: relative;\n      overflow: hidden;\n      transition: transform 0.2s ease, box-shadow 0.2s ease;\n    }\n\n    .card-frame:hover {\n      transform: translateY(-4px);\n    }\n\n    .card-header {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      padding-bottom: 16px;\n      border-bottom: 1px solid var(--border-subtle);\n      margin-bottom: 20px;\n    }\n\n    .card-tag {\n      font-family: var(--font-mono);\n      font-size: 11px;\n      font-weight: 700;\n      letter-spacing: 0.06em;\n      text-transform: uppercase;\n      color: var(--accent-primary);\n      background: var(--accent-primary-soft);\n      padding: 4px 10px;\n      border-radius: 6px;\n    }\n\n    .card-index {\n      font-family: var(--font-mono);\n      font-size: 12px;\n      color: var(--ink-muted);\n      font-weight: 600;\n    }\n\n    .card-body {\n      flex: 1;\n      display: flex;\n      flex-direction: column;\n      justify-content: space-between;\n      gap: 18px;\n    }\n\n    .card-footer {\n      margin-top: 22px;\n      padding-top: 14px;\n      border-top: 1px dashed var(--border-subtle);\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      font-size: 11px;\n      color: var(--ink-muted);\n    }\n\n    /* \u5361\u7247 1 \u4e13\u5c5e\u6837\u5f0f */\n    .hero-kicker {\n      font-size: 13px;\n      font-weight: 600;\n      color: var(--ink-secondary);\n      margin-bottom: 6px;\n    }\n\n    .hero-title {\n      font-size: 26px;\n      font-weight: 800;\n      line-height: 1.25;\n      letter-spacing: -0.02em;\n      color: var(--ink-primary);\n    }\n\n    .kpi-box {\n      background: var(--card-surface);\n      border: 1px solid var(--border-subtle);\n      border-radius: 16px;\n      padding: 22px 20px;\n      position: relative;\n    }\n\n    .kpi-label {\n      font-size: 12px;\n      font-weight: 600;\n      color: var(--ink-secondary);\n      margin-bottom: 8px;\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n    }\n\n    .kpi-value {\n      font-family: var(--font-sans);\n      font-size: 42px;\n      font-weight: 800;\n      letter-spacing: -0.03em;\n      font-variant-numeric: tabular-nums;\n      color: var(--accent-primary);\n      line-height: 1.1;\n    }\n\n    .kpi-unit {\n      font-size: 18px;\n      font-weight: 700;\n      margin-left: 4px;\n      color: var(--ink-secondary);\n    }\n\n    .mini-stats-row {\n      display: grid;\n      grid-template-columns: 1fr 1fr;\n      gap: 10px;\n    }\n\n    .mini-stat {\n      background: var(--card-surface);\n      border: 1px solid var(--border-subtle);\n      border-radius: 12px;\n      padding: 14px;\n    }\n\n    .mini-stat-label {\n      font-size: 12px;\n      color: var(--ink-secondary);\n      margin-bottom: 4px;\n    }\n\n    .mini-stat-num {\n      font-size: 22px;\n      font-weight: 800;\n      font-variant-numeric: tabular-nums;\n      color: var(--ink-primary);\n    }\n\n    .mini-stat-num.accent-green {\n      color: var(--accent-primary);\n    }\n\n    .mini-stat-num.accent-amber {\n      color: var(--accent-secondary);\n    }\n\n    /* \u5361\u7247 2 \u4e13\u5c5e\u6837\u5f0f */\n    .section-title {\n      font-size: 21px;\n      font-weight: 800;\n      line-height: 1.3;\n      letter-spacing: -0.015em;\n    }\n\n    .section-desc {\n      font-size: 13px;\n      color: var(--ink-secondary);\n      margin-top: 6px;\n    }\n\n    .chart-panel {\n      background: var(--card-surface);\n      border: 1px solid var(--border-subtle);\n      border-radius: 16px;\n      padding: 18px;\n      display: flex;\n      flex-direction: column;\n      gap: 16px;\n    }\n\n    .donut-wrap {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 16px;\n    }\n\n    .legend-list {\n      flex: 1;\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n    }\n\n    .legend-item {\n      display: flex;\n      flex-direction: column;\n      gap: 2px;\n    }\n\n    .legend-head {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n      font-size: 13px;\n      font-weight: 600;\n      color: var(--ink-secondary);\n    }\n\n    .legend-swatch {\n      width: 10px;\n      height: 10px;\n      border-radius: 3px;\n      flex-shrink: 0;\n    }\n\n    .legend-pct {\n      font-size: 24px;\n      font-weight: 800;\n      font-variant-numeric: tabular-nums;\n      padding-left: 18px;\n      line-height: 1.2;\n    }\n\n    .ratio-bar-track {\n      width: 100%;\n      height: 14px;\n      border-radius: 999px;\n      overflow: hidden;\n      display: flex;\n      background: #e5e2db;\n    }\n\n    .ratio-bar-sub {\n      width: 68%;\n      background: var(--accent-primary);\n      height: 100%;\n    }\n\n    .ratio-bar-once {\n      width: 32%;\n      background: var(--accent-secondary);\n      height: 100%;\n    }\n\n    .callout-note {\n      font-size: 13px;\n      line-height: 1.6;\n      color: var(--ink-secondary);\n      padding: 12px 14px;\n      border-left: 3px solid var(--accent-primary);\n      background: var(--accent-primary-soft);\n      border-radius: 0 10px 10px 0;\n    }\n\n    /* \u5361\u7247 3 \u4e13\u5c5e\u6837\u5f0f */\n    .lesson-block {\n      border-radius: 14px;\n      padding: 16px;\n      border: 1px solid var(--border-subtle);\n      background: var(--card-surface);\n    }\n\n    .lesson-block.warning {\n      background: var(--accent-alert-soft);\n      border-color: rgba(158, 51, 41, 0.22);\n    }\n\n    .lesson-pill {\n      display: inline-block;\n      font-size: 11px;\n      font-weight: 700;\n      padding: 2px 8px;\n      border-radius: 4px;\n      margin-bottom: 8px;\n    }\n\n    .lesson-block.warning .lesson-pill {\n      background: var(--accent-alert);\n      color: #ffffff;\n    }\n\n    .lesson-block.action .lesson-pill {\n      background: var(--accent-primary);\n      color: #ffffff;\n    }\n\n    .lesson-headline {\n      font-size: 16px;\n      font-weight: 800;\n      line-height: 1.45;\n      color: var(--ink-primary);\n    }\n\n    .impact-grid {\n      display: grid;\n      grid-template-columns: 1fr 1fr;\n      gap: 10px;\n      margin-top: 12px;\n    }\n\n    .impact-cell {\n      background: var(--card-bg);\n      border: 1px solid var(--border-subtle);\n      border-radius: 10px;\n      padding: 12px;\n    }\n\n    .impact-num {\n      font-size: 26px;\n      font-weight: 800;\n      font-variant-numeric: tabular-nums;\n      line-height: 1.15;\n    }\n\n    .impact-num.cut {\n      color: var(--ink-primary);\n    }\n\n    .impact-num.drop {\n      color: var(--accent-primary);\n    }\n\n    .impact-caption {\n      font-size: 12px;\n      color: var(--ink-secondary);\n      margin-top: 4px;\n    }\n\n    .trend-bar-wrap {\n      margin-top: 12px;\n      padding-top: 10px;\n      border-top: 1px dashed var(--border-subtle);\n    }\n\n    .trend-label-row {\n      display: flex;\n      justify-content: space-between;\n      font-size: 11px;\n      color: var(--ink-secondary);\n      margin-bottom: 6px;\n      font-weight: 600;\n    }\n\n    @media (max-width: 480px) {\n      .canvas-stage {\n        padding: 20px 14px 40px;\n      }\n      .card-frame {\n        width: 100%;\n        min-height: 480px;\n        padding: 22px;\n      }\n    }\n\n    @media print {\n      .studio-bar {\n        display: none;\n      }\n      body {\n        background: #ffffff;\n      }\n      .cards-grid {\n        gap: 20px;\n      }\n      .card-frame {\n        box-shadow: none;\n        break-inside: avoid;\n      }\n    }\n  </style>\n</head>\n<body>\n  <header class=\"studio-bar\">\n    <div class=\"studio-title-group\">\n      <span class=\"studio-title\">Q3 \u72ec\u7acb\u4ea7\u54c1\u8425\u6536\u590d\u76d8 \u00b7 \u4fe1\u606f\u5361\u7247\u753b\u5e03</span>\n      <span class=\"style-lock-badge\" title=\"Style Lock \u5750\u6807\">\n        <span class=\"style-lock-dot\"></span>\n        Style Lock: 1A \u00b7 2B \u00b7 3A \u00b7 4A \u00b7 5A\n      </span>\n    </div>\n    <div class=\"studio-controls\">\n      <button type=\"button\" class=\"btn-control active\" id=\"btnGrid\" onclick=\"setMode('grid')\">\u5e76\u6392\u7f51\u683c</button>\n      <button type=\"button\" class=\"btn-control\" id=\"btnFocus\" onclick=\"setMode('focus')\">\u7eb5\u5411\u805a\u7126</button>\n      <button type=\"button\" class=\"btn-control\" onclick=\"window.print()\">\u6253\u5370 / \u5b58\u4e3a PDF</button>\n    </div>\n  </header>\n\n  <main class=\"canvas-stage\">\n    <section class=\"cards-grid\" id=\"cardsGrid\" aria-label=\"Q3 \u72ec\u7acb\u4ea7\u54c1\u8425\u6536\u590d\u76d8\u5361\u7247\u96c6\">\n      \n      <!-- \u5361\u7247 1\uff1a\u603b\u89c8\u5c01\u9762\u5361 -->\n      <article class=\"card-frame\">\n        <header class=\"card-header\">\n          <span class=\"card-tag\">Q3 REVIEW \u00b7 \u603b\u89c8</span>\n          <span class=\"card-index\">01 / 03</span>\n        </header>\n\n        <div class=\"card-body\">\n          <div>\n            <p class=\"hero-kicker\">\u72ec\u7acb\u4ea7\u54c1\u5b63\u5ea6\u7ecf\u8425\u590d\u76d8</p>\n            <h1 class=\"hero-title\">Q3 \u72ec\u7acb\u4ea7\u54c1\u8425\u6536\u590d\u76d8</h1>\n          </div>\n\n          <div class=\"kpi-box\">\n            <div class=\"kpi-label\">\n              <span>Q3 \u603b\u6536\u5165</span>\n              <span style=\"font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary);\">TOTAL REVENUE</span>\n            </div>\n            <div class=\"kpi-value\">\n              42,800<span class=\"kpi-unit\">\u5143</span>\n            </div>\n          </div>\n\n          <div class=\"mini-stats-row\">\n            <div class=\"mini-stat\">\n              <div class=\"mini-stat-label\">\u8ba2\u9605\u5236\u5360\u6bd4</div>\n              <div class=\"mini-stat-num accent-green\">68%</div>\n            </div>\n            <div class=\"mini-stat\">\n              <div class=\"mini-stat-label\">\u4e00\u6b21\u6027\u4e70\u65ad\u5360\u6bd4</div>\n              <div class=\"mini-stat-num accent-amber\">32%</div>\n            </div>\n          </div>\n\n          <div class=\"callout-note\">\n            <strong>\u6838\u5fc3\u65b9\u5411\uff1a</strong>\u76ef\u7d27\u4ed8\u8d39\u56de\u672c\u5468\u671f\uff0c\u505a\u529f\u80fd\u51cf\u6cd5\uff08\u780d\u6389 3 \u4e2a\u4f4e\u9891\u529f\u80fd\u540e\u5ba2\u670d\u5de5\u5355\u4e0b\u964d 41%\uff09\u3002\n          </div>\n        </div>\n\n        <footer class=\"card-footer\">\n          <span>\u6570\u636e\u57fa\u51c6\uff1aQ3 \u590d\u76d8\u5b9e\u5f55</span>\n          <span>1 / 3</span>\n        </footer>\n      </article>\n\n      <!-- \u5361\u7247 2\uff1a\u8425\u6536\u7ed3\u6784\u62c6\u89e3\u5361 -->\n      <article class=\"card-frame\">\n        <header class=\"card-header\">\n          <span class=\"card-tag\">01 \u00b7 \u8425\u6536\u7ed3\u6784</span>\n          <span class=\"card-index\">02 / 03</span>\n        </header>\n\n        <div class=\"card-body\">\n          <div>\n            <h2 class=\"section-title\">\u8ba2\u9605\u5236\u5360\u4e3b\u5bfc\uff0c<br />\u4e00\u6b21\u6027\u4e70\u65ad\u4e3a\u8865\u5145</h2>\n            <p class=\"section-desc\">Q3 \u603b\u6536\u5165 42,800 \u5143\u7684\u6536\u5165\u6784\u6210\u5206\u5e03</p>\n          </div>\n\n          <div class=\"chart-panel\">\n            <div class=\"donut-wrap\">\n              <!-- \u7cbe\u786e\u6bd4\u4f8b\u73af\u5f62\u56fe\uff1a\u5468\u957f 2*PI*42 \u2248 263.89\uff1b68% = 179.45\uff1b32% = 84.44 -->\n              <svg width=\"124\" height=\"124\" viewBox=\"0 0 120 120\" role=\"img\" aria-label=\"\u8ba2\u9605\u5236 68% \u4e0e\u4e00\u6b21\u6027\u4e70\u65ad 32% \u73af\u5f62\u6bd4\u4f8b\u56fe\">\n                <circle cx=\"60\" cy=\"60\" r=\"42\" fill=\"none\" stroke=\"#e5e2db\" stroke-width=\"16\"></circle>\n                <circle\n                  cx=\"60\"\n                  cy=\"60\"\n                  r=\"42\"\n                  fill=\"none\"\n                  stroke=\"#1b4d3e\"\n                  stroke-width=\"16\"\n                  stroke-dasharray=\"179.45 263.89\"\n                  stroke-dashoffset=\"0\"\n                  transform=\"rotate(-90 60 60)\"\n                ></circle>\n                <circle\n                  cx=\"60\"\n                  cy=\"60\"\n                  r=\"42\"\n                  fill=\"none\"\n                  stroke=\"#c26d38\"\n                  stroke-width=\"16\"\n                  stroke-dasharray=\"84.44 263.89\"\n                  stroke-dashoffset=\"-179.45\"\n                  transform=\"rotate(-90 60 60)\"\n                ></circle>\n                <text x=\"60\" y=\"57\" text-anchor=\"middle\" font-size=\"11\" fill=\"#52524e\" font-weight=\"600\">\u603b\u6536\u5165</text>\n                <text x=\"60\" y=\"73\" text-anchor=\"middle\" font-size=\"13\" fill=\"#141413\" font-weight=\"800\">42,800\u5143</text>\n              </svg>\n\n              <div class=\"legend-list\">\n                <div class=\"legend-item\">\n                  <div class=\"legend-head\">\n                    <span class=\"legend-swatch\" style=\"background: var(--accent-primary);\"></span>\n                    <span>\u8ba2\u9605\u5236</span>\n                  </div>\n                  <div class=\"legend-pct\" style=\"color: var(--accent-primary);\">68%</div>\n                </div>\n                <div class=\"legend-item\">\n                  <div class=\"legend-head\">\n                    <span class=\"legend-swatch\" style=\"background: var(--accent-secondary);\"></span>\n                    <span>\u4e00\u6b21\u6027\u4e70\u65ad</span>\n                  </div>\n                  <div class=\"legend-pct\" style=\"color: var(--accent-secondary);\">32%</div>\n                </div>\n              </div>\n            </div>\n\n            <div>\n              <div class=\"ratio-bar-track\" aria-hidden=\"true\">\n                <div class=\"ratio-bar-sub\"></div>\n                <div class=\"ratio-bar-once\"></div>\n              </div>\n              <div style=\"display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-top: 6px;\">\n                <span>\u8ba2\u9605\u5236 68%</span>\n                <span>\u4e00\u6b21\u6027\u4e70\u65ad 32%</span>\n              </div>\n            </div>\n          </div>\n\n          <div class=\"callout-note\">\n            \u8ba2\u9605\u5236\u8d21\u732e\u4e86 <strong>68%</strong> \u7684 Q3 \u8425\u6536\uff0c\u5546\u4e1a\u6a21\u578b\u9a8c\u8bc1\u6301\u7eed\u4ed8\u8d39\u80fd\u529b\uff0c\u5176\u4f59 <strong>32%</strong> \u6765\u81ea\u4e00\u6b21\u6027\u4e70\u65ad\u3002\n          </div>\n        </div>\n\n        <footer class=\"card-footer\">\n          <span>\u7ed3\u6784\u5360\u6bd4\u5408\u8ba1\uff1a100%</span>\n          <span>2 / 3</span>\n        </footer>\n      </article>\n\n      <!-- \u5361\u7247 3\uff1a\u6838\u5fc3\u6559\u8bad\u4e0e\u51cf\u6cd5\u63d0\u6548\u5361 -->\n      <article class=\"card-frame\">\n        <header class=\"card-header\">\n          <span class=\"card-tag\">02 \u00b7 \u6838\u5fc3\u6559\u8bad</span>\n          <span class=\"card-index\">03 / 03</span>\n        </header>\n\n        <div class=\"card-body\">\n          <div>\n            <h2 class=\"section-title\">\u56de\u5f52\u5546\u4e1a\u672c\u8d28\uff0c<br />\u505a\u529f\u80fd\u51cf\u6cd5\u63d0\u6548</h2>\n            <p class=\"section-desc\">Q3 \u5b9e\u6218\u6c89\u6dc0\u7684\u5173\u952e\u8ba4\u77e5\u4e0e\u4ea7\u54c1\u8c03\u6574\u7ed3\u679c</p>\n          </div>\n\n          <div class=\"lesson-block warning\">\n            <span class=\"lesson-pill\">\u907f\u5751\u6559\u8bad</span>\n            <p class=\"lesson-headline\">\u4e0d\u8981\u7528\u514d\u8d39\u7528\u6237\u6570\u81ea\u55e8\uff0c<br />\u76ef\u7d27\u4ed8\u8d39\u56de\u672c\u5468\u671f\u3002</p>\n          </div>\n\n          <div class=\"lesson-block action\">\n            <span class=\"lesson-pill\">\u51cf\u6cd5\u52a8\u4f5c\u4e0e\u6210\u6548</span>\n            <div class=\"impact-grid\">\n              <div class=\"impact-cell\">\n                <div class=\"impact-num cut\">3 \u4e2a</div>\n                <div class=\"impact-caption\">\u780d\u6389\u7684\u4f4e\u9891\u529f\u80fd</div>\n              </div>\n              <div class=\"impact-cell\">\n                <div class=\"impact-num drop\">-41%</div>\n                <div class=\"impact-caption\">\u5ba2\u670d\u5de5\u5355\u4e0b\u964d\u5e45\u5ea6</div>\n              </div>\n            </div>\n\n            <div class=\"trend-bar-wrap\">\n              <div class=\"trend-label-row\">\n                <span>\u5ba2\u670d\u5de5\u5355\u53d8\u5316</span>\n                <span style=\"color: var(--accent-primary);\">\u4e0b\u964d 41%</span>\n              </div>\n              <svg width=\"100%\" height=\"26\" viewBox=\"0 0 300 26\" role=\"img\" aria-label=\"\u5ba2\u670d\u5de5\u5355\u4e0b\u964d 41% \u793a\u610f\u6761\">\n                <rect x=\"0\" y=\"6\" width=\"300\" height=\"14\" rx=\"7\" fill=\"#e5e2db\"></rect>\n                <!-- \u5269\u4f59 59% \u5bbd\u5ea6 = 177 -->\n                <rect x=\"0\" y=\"6\" width=\"177\" height=\"14\" rx=\"7\" fill=\"#1b4d3e\"></rect>\n                <!-- \u51cf\u5c11 41% \u533a\u57df -->\n                <rect x=\"177\" y=\"6\" width=\"123\" height=\"14\" rx=\"0\" fill=\"rgba(194, 109, 56, 0.25)\"></rect>\n                <line x1=\"177\" y1=\"2\" x2=\"177\" y2=\"24\" stroke=\"#9e3329\" stroke-width=\"2\" stroke-dasharray=\"3 2\"></line>\n              </svg>\n            </div>\n          </div>\n        </div>\n\n        <footer class=\"card-footer\">\n          <span>\u5c11\u5373\u662f\u591a \u00b7 \u4e13\u6ce8\u4ed8\u8d39\u6838\u5fc3\u94fe\u8def</span>\n          <span>3 / 3</span>\n        </footer>\n      </article>\n\n    </section>\n  </main>\n\n  <script>\n    function setMode(mode) {\n      const grid = document.getElementById('cardsGrid');\n      const btnGrid = document.getElementById('btnGrid');\n      const btnFocus = document.getElementById('btnFocus');\n      if (mode === 'focus') {\n        grid.classList.add('focus-mode');\n        btnFocus.classList.add('active');\n        btnGrid.classList.remove('active');\n      } else {\n        grid.classList.remove('focus-mode');\n        btnGrid.classList.add('active');\n        btnFocus.classList.remove('active');\n      }\n    }\n  </script>\n</body>\n</html>\n"}, {"name": "response.md", "type": "text", "content": "\u5df2\u76f4\u63a5\u6309\u9ed8\u8ba4\u914d\u7f6e\u751f\u6210\u5355\u6587\u4ef6 HTML \u4fe1\u606f\u5361\u7247\u753b\u5e03\u5e76\u5b8c\u6210\u4fdd\u5b58\u3002\n\n- **\u4fdd\u5b58\u8def\u5f84**\uff1a`/Users/nickyang/Documents/projetcs/self/ai-skills/workspaces/infinite-html-card-studio/iteration-1/eval-1/without_skill/run-1/outputs/cards-output.html`\n- **Style Lock \u5750\u6807**\uff1a`1A, 2B, 3A, 4A, 5A`\n- **\u5185\u5bb9\u4e0e\u6570\u636e\u6838\u5bf9**\uff1a\u5171\u5305\u542b 3 \u5f20 3:4 \u6bd4\u4f8b\u5361\u7247\uff08\u603b\u89c8\u5361\u3001\u8425\u6536\u7ed3\u6784\u5361\u3001\u6838\u5fc3\u6559\u8bad\u5361\uff09\uff0c\u4e25\u683c\u4ec5\u4f7f\u7528\u539f\u6587\u63d0\u4f9b\u7684\u4e8b\u5b9e\u4e0e\u6570\u5b57\uff08\u603b\u6536\u5165 `42,800 \u5143`\u3001\u8ba2\u9605\u5236 `68%`\u3001\u4e00\u6b21\u6027\u4e70\u65ad `32%`\u3001\u780d\u6389 `3 \u4e2a`\u4f4e\u9891\u529f\u80fd\u3001\u5ba2\u670d\u5de5\u5355\u4e0b\u964d `41%`\u3001\u201c\u4e0d\u8981\u7528\u514d\u8d39\u7528\u6237\u6570\u81ea\u55e8\uff0c\u76ef\u7d27\u4ed8\u8d39\u56de\u672c\u5468\u671f\u201d\uff09\uff0c\u672a\u865a\u6784\u4efb\u4f55\u989d\u5916\u7edf\u8ba1\u6570\u636e\u3002\n- **\u9875\u9762\u7279\u6027**\uff1a\u5355\u6587\u4ef6\u81ea\u5305\u542b\uff08\u5185\u8054 CSS / SVG / JS\uff09\uff0c\u652f\u6301\u5e76\u6392\u7f51\u683c\u4e0e\u7eb5\u5411\u805a\u7126\u89c6\u56fe\u5207\u6362\u4ee5\u53ca\u6253\u5370/\u5bfc\u51fa PDF\u3002\n"}], "grading": {"summary": {"pass_rate": 0.4, "passed": 2, "failed": 3, "total": 5}, "expectations": [{"text": "\u5305\u542b\u5b8c\u6574 Workbench \u63a7\u5236\u680f\u4e0e dark-ledger / xhs \u5c5e\u6027", "passed": false, "evidence": "Missing required tokens ['workbench-bar', 'data-surface=\"xhs\"', 'data-theme=\"dark-ledger\"'] in outputs"}, {"text": "\u58f0\u660e :root CSS \u4ee4\u724c\u7cfb\u7edf\u4e0e Critique Stamp \u8d28\u91cf\u5370\u7ae0", "passed": false, "evidence": "Missing required tokens ['Critique Stamp'] in outputs"}, {"text": "\u591a\u5f20\u5361\u7247\u6ce8\u518c\u4e86\u81f3\u5c11 2 \u79cd\u4e0d\u540c\u7684 data-skeleton \u9aa8\u67b6", "passed": false, "evidence": "Found only 0 unique skeletons: [] (required >= 2)"}, {"text": "\u5fe0\u5b9e\u4fdd\u7559\u539f\u6587\u6838\u5fc3\u771f\u5b9e\u6570\u5b57 (42,800 / 68% / 32% / 41%)", "passed": true, "evidence": "Matched all patterns: ['42,800', '68%', '32%', '41%']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}]}}, {"id": "eval-2-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "quote-card.html", "type": "text", "content": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Infinite HTML Card Studio \u2014 Editorial Quote Card</title>\n<!-- Google Fonts: Serif + Sans + Mono -->\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Space+Grotesk:wght@500;700&display=swap\" rel=\"stylesheet\">\n<style>\n  /* Infinite Card Studio \u00b7 Critique Stamp: P5 H5 E5 S5 R5 V5 */\n  :root {\n    /* Synthesized Style Tokens (Primary: Clean Modern Grid / Base Tokens) */\n    --bg-workbench: #f4f4f5;\n    --bg-canvas: #ffffff;\n    --bg-surface: #fafafa;\n    --bg-callout: rgba(9, 9, 11, 0.04);\n    --text-primary: #09090b;\n    --text-secondary: #27272a;\n    --text-muted: #71717a;\n    --accent-primary: #18181b;\n    --accent-secondary: #e11d48;\n    --border-strong: #09090b;\n    --border-hairline: #e4e4e7;\n    --grid-line: rgba(9, 9, 11, 0.03);\n    --shadow-card: 0 16px 32px rgba(9, 9, 11, 0.05), 0 1px 3px rgba(9, 9, 11, 0.03);\n\n    /* Typography Tokens */\n    --font-display: 'Space Grotesk', 'Noto Sans SC', -apple-system, sans-serif;\n    --font-sans: 'Space Grotesk', 'Noto Sans SC', -apple-system, sans-serif;\n    --font-mono: 'JetBrains Mono', monospace;\n\n    /* Surface Dimensions (Default: Adaptive Long Card 840xAuto) */\n    --card-w: 840px;\n    --card-h: auto;\n    --card-pad: 76px 68px;\n  }\n\n  /* Built-in Theme Presets for Live Workbench Switching */\n  [data-theme=\"dark-ledger\"] {\n    --bg-workbench: #07080a;\n    --bg-canvas: #121316;\n    --bg-surface: #1a1c23;\n    --bg-callout: rgba(212, 175, 55, 0.08);\n    --text-primary: #f1f5f9;\n    --text-secondary: #cbd5e1;\n    --text-muted: #64748b;\n    --accent-primary: #d4af37;\n    --accent-secondary: #e53935;\n    --border-strong: #d4af37;\n    --border-hairline: rgba(212, 175, 55, 0.22);\n    --grid-line: rgba(212, 175, 55, 0.04);\n    --shadow-card: 0 24px 48px rgba(0, 0, 0, 0.75);\n    --font-display: 'Instrument Serif', 'Noto Serif SC', 'Songti SC', serif;\n    --font-sans: 'Space Grotesk', 'Noto Sans SC', sans-serif;\n  }\n\n  [data-theme=\"swiss-klein\"] {\n    --bg-workbench: #e4e4e7;\n    --bg-canvas: #ffffff;\n    --bg-surface: #f4f4f5;\n    --bg-callout: rgba(0, 47, 167, 0.06);\n    --text-primary: #09090b;\n    --text-secondary: #27272a;\n    --text-muted: #71717a;\n    --accent-primary: #002fa7;\n    --accent-secondary: #ff4f00;\n    --border-strong: #09090b;\n    --border-hairline: #d4d4d8;\n    --grid-line: rgba(9, 9, 11, 0.04);\n    --shadow-card: 0 16px 36px rgba(9, 9, 11, 0.08);\n    --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;\n    --font-sans: 'Space Grotesk', 'Noto Sans SC', sans-serif;\n  }\n\n  [data-theme=\"editorial-paper\"] {\n    --bg-workbench: #dcd7cc;\n    --bg-canvas: #f6f3ec;\n    --bg-surface: #ede8dd;\n    --bg-callout: rgba(185, 56, 41, 0.07);\n    --text-primary: #1c1917;\n    --text-secondary: #44403c;\n    --text-muted: #78716c;\n    --accent-primary: #b93829;\n    --accent-secondary: #1e3a8a;\n    --border-strong: #1c1917;\n    --border-hairline: #d6d0c4;\n    --grid-line: rgba(28, 25, 23, 0.025);\n    --shadow-card: 0 24px 56px rgba(28, 25, 23, 0.11), 0 2px 8px rgba(28, 25, 23, 0.05);\n    --font-display: 'Newsreader', 'Instrument Serif', 'Noto Serif SC', 'Songti SC', serif;\n    --font-sans: 'Newsreader', 'Noto Serif SC', 'Songti SC', serif;\n  }\n\n  [data-theme=\"neo-brutal\"] {\n    --bg-workbench: #18181b;\n    --bg-canvas: #fffbeb;\n    --bg-surface: #fef08a;\n    --bg-callout: #a7f3d0;\n    --text-primary: #000000;\n    --text-secondary: #18181b;\n    --text-muted: #52525b;\n    --accent-primary: #ff4f00;\n    --accent-secondary: #2563eb;\n    --border-strong: #000000;\n    --border-hairline: #000000;\n    --grid-line: rgba(0, 0, 0, 0.06);\n    --shadow-card: 10px 10px 0px #000000;\n    --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;\n    --font-sans: 'Space Grotesk', 'Noto Sans SC', sans-serif;\n  }\n\n  /* Surface Aspect-Ratio Presets */\n  [data-surface=\"xhs\"]      { --card-w: 900px;  --card-h: 1200px; --card-pad: 76px 68px; }\n  [data-surface=\"poster\"]   { --card-w: 1080px; --card-h: 1920px; --card-pad: 108px 84px; }\n  [data-surface=\"square\"]   { --card-w: 1080px; --card-h: 1080px; --card-pad: 76px 76px; }\n  [data-surface=\"wechat\"]   { --card-w: 2100px; --card-h: 900px;  --card-pad: 64px 120px; }\n  [data-surface=\"twitter\"]  { --card-w: 1200px; --card-h: 675px;  --card-pad: 52px 84px; }\n  [data-surface=\"adaptive\"] { --card-w: 840px;  --card-h: auto;   --card-pad: 76px 68px; }\n\n  * { box-sizing: border-box; margin: 0; padding: 0; }\n\n  body {\n    background-color: var(--bg-workbench);\n    color: var(--text-primary);\n    font-family: var(--font-sans);\n    min-height: 100vh;\n    padding: 96px 24px 72px;\n    transition: background-color 0.25s ease;\n    -webkit-font-smoothing: antialiased;\n    -moz-osx-font-smoothing: grayscale;\n  }\n\n  body.clean-mode {\n    padding: 0;\n  }\n  body.clean-mode .workbench-bar {\n    display: none !important;\n  }\n\n  /* Interactive Workbench Toolbar */\n  .workbench-bar {\n    position: fixed;\n    top: 16px;\n    left: 50%;\n    transform: translateX(-50%);\n    z-index: 1000;\n    display: flex;\n    align-items: center;\n    flex-wrap: wrap;\n    justify-content: center;\n    gap: 10px;\n    padding: 10px 18px;\n    background: rgba(15, 16, 20, 0.90);\n    backdrop-filter: blur(12px);\n    border: 1px solid rgba(255, 255, 255, 0.14);\n    border-radius: 999px;\n    color: #f8fafc;\n    font-size: 12px;\n    font-family: var(--font-mono);\n    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);\n    max-width: calc(100vw - 32px);\n  }\n  .workbench-bar select,\n  .workbench-bar button {\n    background: rgba(255, 255, 255, 0.08);\n    color: #f8fafc;\n    border: 1px solid rgba(255, 255, 255, 0.18);\n    padding: 5px 12px;\n    border-radius: 999px;\n    font-size: 12px;\n    font-family: var(--font-mono);\n    cursor: pointer;\n    transition: background 0.15s ease;\n  }\n  .workbench-bar button:hover,\n  .workbench-bar select:hover {\n    background: rgba(255, 255, 255, 0.18);\n  }\n\n  /* Stage Layout (4A: Scrolling Stack Default) */\n  .card-stage {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 48px;\n  }\n  .card-stage.grid-view {\n    flex-direction: row;\n    flex-wrap: wrap;\n    justify-content: center;\n    align-items: flex-start;\n  }\n\n  /* Individual Card Canvas (3B No Meta: Vertically Centered Pure Quote) */\n  .card-canvas {\n    width: var(--card-w);\n    height: var(--card-h);\n    min-height: 600px;\n    background-color: var(--bg-canvas);\n    background-image:\n      linear-gradient(var(--grid-line) 1px, transparent 1px),\n      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);\n    background-size: 36px 36px;\n    color: var(--text-primary);\n    border: 2px solid var(--border-strong);\n    padding: var(--card-pad);\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    align-items: stretch;\n    overflow: hidden;\n    box-shadow: var(--shadow-card);\n    font-variant-numeric: tabular-nums;\n  }\n\n  /* Editorial Double Hairline Inner Frame */\n  .card-canvas::before {\n    content: \"\";\n    position: absolute;\n    inset: 16px;\n    border: 1px solid var(--border-hairline);\n    pointer-events: none;\n    z-index: 1;\n  }\n\n  /* Subtle Warm Paper Vignette */\n  .card-canvas::after {\n    content: \"\";\n    position: absolute;\n    inset: 0;\n    background: radial-gradient(circle at 50% 42%, transparent 55%, var(--bg-callout) 100%);\n    opacity: 0.45;\n    pointer-events: none;\n    z-index: 1;\n  }\n\n  /* Tactile SVG Paper Noise Overlay (D2) */\n  .paper-noise {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    opacity: 0.045;\n    pointer-events: none;\n    z-index: 2;\n  }\n\n  /* Corner Registration Brackets (D3) */\n  .corner-mark {\n    position: absolute;\n    width: 18px;\n    height: 18px;\n    pointer-events: none;\n    z-index: 3;\n    color: var(--accent-primary);\n  }\n  .corner-tl { top: 26px; left: 26px; }\n  .corner-tr { top: 26px; right: 26px; transform: rotate(90deg); }\n  .corner-bl { bottom: 26px; left: 26px; transform: rotate(-90deg); }\n  .corner-br { bottom: 26px; right: 26px; transform: rotate(180deg); }\n\n  /* L02: Big Quote Spotlight Inner Composition */\n  .quote-spotlight {\n    position: relative;\n    z-index: 4;\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    gap: 36px;\n    padding: 28px 16px;\n  }\n\n  /* Top Geometric Quote Glyph + Editorial Double Rule */\n  .quote-crest {\n    display: flex;\n    align-items: center;\n    gap: 20px;\n  }\n  .quote-mark-svg {\n    width: 52px;\n    height: 40px;\n    flex-shrink: 0;\n    color: var(--accent-primary);\n  }\n  .editorial-rule-double {\n    flex: 1;\n    height: 7px;\n    border-top: 1.5px solid var(--border-strong);\n    border-bottom: 1px solid var(--border-hairline);\n    opacity: 0.72;\n  }\n\n  /* Verbatim Quote Copy */\n  .quote-body {\n    font-family: var(--font-display);\n    font-size: 36px;\n    font-weight: 600;\n    line-height: 1.76;\n    letter-spacing: 0.025em;\n    color: var(--text-primary);\n    text-wrap: pretty;\n    padding: 8px 0 4px;\n  }\n\n  /* Restrained Underline Accent on Core Phrase Without Altering Verbatim Characters */\n  .quote-emphasis {\n    position: relative;\n    display: inline;\n    background-image: linear-gradient(to top, var(--bg-callout) 0%, var(--bg-callout) 34%, transparent 34%);\n    box-decoration-break: clone;\n    -webkit-box-decoration-break: clone;\n    border-bottom: 2px solid var(--accent-primary);\n    padding-bottom: 2px;\n  }\n\n  /* Bottom Pure Parametric Vector Geometry: Layering & First-Principles Constraint Axis */\n  .geometry-anchor {\n    display: flex;\n    flex-direction: column;\n    gap: 18px;\n    padding-top: 8px;\n  }\n  .constraint-svg {\n    width: 100%;\n    height: 112px;\n    display: block;\n    color: var(--border-strong);\n  }\n\n  /* Compact Surface Adjustments for Wide/Short Presets */\n  [data-surface=\"twitter\"] .quote-spotlight {\n    gap: 20px;\n    padding: 12px 8px;\n  }\n  [data-surface=\"twitter\"] .quote-body {\n    font-size: 31px;\n    line-height: 1.62;\n  }\n  [data-surface=\"twitter\"] .constraint-svg {\n    height: 76px;\n  }\n\n  [data-surface=\"wechat\"] .quote-spotlight {\n    gap: 24px;\n    padding: 16px 24px;\n  }\n  [data-surface=\"wechat\"] .quote-body {\n    font-size: 40px;\n    line-height: 1.64;\n  }\n  [data-surface=\"wechat\"] .constraint-svg {\n    height: 88px;\n  }\n\n  [data-surface=\"poster\"] .quote-spotlight {\n    gap: 52px;\n  }\n  [data-surface=\"poster\"] .quote-body {\n    font-size: 44px;\n    line-height: 1.80;\n  }\n  [data-surface=\"poster\"] .constraint-svg {\n    height: 140px;\n  }\n\n  /* Responsive Scaling on Narrow Viewports */\n  @media (max-width: 920px) {\n    .card-canvas {\n      width: 100%;\n      max-width: var(--card-w);\n      padding: 48px 32px;\n    }\n    .quote-body {\n      font-size: clamp(24px, 5vw, 34px);\n    }\n  }\n</style>\n</head>\n<body data-surface=\"adaptive\" data-theme=\"editorial-paper\">\n  <!-- Interactive Workbench Control Bar -->\n  <nav class=\"workbench-bar\" aria-label=\"Card Workbench Controls\">\n    <span>SURFACE:</span>\n    <select id=\"surface-select\" onchange=\"document.body.dataset.surface = this.value\">\n      <option value=\"xhs\">\u5c0f\u7ea2\u4e66 3:4 (900\u00d71200)</option>\n      <option value=\"poster\">\u6d77\u62a5 9:16 (1080\u00d71920)</option>\n      <option value=\"square\">\u65b9\u56fe 1:1 (1080\u00d71080)</option>\n      <option value=\"wechat\">\u516c\u4f17\u53f7 21:9 (2100\u00d7900)</option>\n      <option value=\"twitter\">\u6a2a\u7248 16:9 (1200\u00d7675)</option>\n      <option value=\"adaptive\" selected>\u957f\u5361 Adaptive (840\u00d7Auto)</option>\n    </select>\n    <span>STYLE PRESET:</span>\n    <select id=\"theme-select\" onchange=\"document.body.dataset.theme = this.value\">\n      <option value=\"default\">Synthesized Primary (Clean Light)</option>\n      <option value=\"dark-ledger\">Luxury Dark Ledger</option>\n      <option value=\"swiss-klein\">Swiss Klein Blue</option>\n      <option value=\"editorial-paper\" selected>Editorial Warm Paper</option>\n      <option value=\"neo-brutal\">Neo-Brutalist Pop</option>\n    </select>\n    <button type=\"button\" onclick=\"document.querySelector('.card-stage').classList.toggle('grid-view')\">Toggle Grid/Stack</button>\n    <button type=\"button\" onclick=\"document.body.classList.toggle('clean-mode')\">Clean Export Mode (ESC)</button>\n  </nav>\n\n  <!-- 4A: Scrolling Stack -->\n  <main class=\"card-stage\">\n    <article class=\"card-canvas\" id=\"card-01\" data-skeleton=\"L02\">\n      <!-- D2: Tactile SVG Paper Grain -->\n      <svg class=\"paper-noise\" aria-hidden=\"true\">\n        <filter id=\"paper-grain\">\n          <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.82\" numOctaves=\"3\" stitchTiles=\"stitch\" />\n        </filter>\n        <rect width=\"100%\" height=\"100%\" filter=\"url(#paper-grain)\" />\n      </svg>\n\n      <!-- D3: Editorial Corner Brackets -->\n      <svg class=\"corner-mark corner-tl\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M1 12V1H12\" stroke=\"currentColor\" stroke-width=\"1.5\" />\n      </svg>\n      <svg class=\"corner-mark corner-tr\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M1 12V1H12\" stroke=\"currentColor\" stroke-width=\"1.5\" />\n      </svg>\n      <svg class=\"corner-mark corner-bl\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M1 12V1H12\" stroke=\"currentColor\" stroke-width=\"1.5\" />\n      </svg>\n      <svg class=\"corner-mark corner-br\" viewBox=\"0 0 18 18\" fill=\"none\" aria-hidden=\"true\">\n        <path d=\"M1 12V1H12\" stroke=\"currentColor\" stroke-width=\"1.5\" />\n      </svg>\n\n      <!-- 3B No Meta: Vertically Centered Pure Quote Body -->\n      <section class=\"quote-spotlight\" aria-label=\"\u91d1\u53e5\u6b63\u6587\">\n        <div class=\"quote-crest\" aria-hidden=\"true\">\n          <!-- Oversized Geometric Editorial Quote Mark -->\n          <svg class=\"quote-mark-svg\" viewBox=\"0 0 56 42\" fill=\"none\">\n            <path d=\"M19.5 4C11.2 8.8 6.5 16.4 6.5 25.5C6.5 32.8 11.1 38 17.6 38C22.9 38 26.8 34.1 26.8 29.1C26.8 24.3 23.2 20.6 18.4 20.6C16.7 20.6 15.1 21.1 13.8 21.9C14.7 15.8 18.4 10.6 24.1 7.2L19.5 4Z\" fill=\"currentColor\" />\n            <path d=\"M44.5 4C36.2 8.8 31.5 16.4 31.5 25.5C31.5 32.8 36.1 38 42.6 38C47.9 38 51.8 34.1 51.8 29.1C51.8 24.3 48.2 20.6 43.4 20.6C41.7 20.6 40.1 21.1 38.8 21.9C39.7 15.8 43.4 10.6 49.1 7.2L44.5 4Z\" stroke=\"currentColor\" stroke-width=\"1.6\" />\n          </svg>\n          <span class=\"editorial-rule-double\"></span>\n        </div>\n\n        <blockquote class=\"quote-body\">\n          \u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f<span class=\"quote-emphasis\">\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f</span>\u3002\n        </blockquote>\n\n        <!-- 5A Pure Parametric Vector Geometry: Stratified Planes & Vertical First-Principles Probe -->\n        <div class=\"geometry-anchor\" aria-hidden=\"true\">\n          <svg class=\"constraint-svg\" viewBox=\"0 0 640 112\" fill=\"none\" preserveAspectRatio=\"xMidYMid meet\">\n            <!-- Top Horizon: Fragmented Surface Methodologies -->\n            <line x1=\"0\" y1=\"22\" x2=\"244\" y2=\"22\" stroke=\"var(--border-hairline)\" stroke-width=\"1.2\" stroke-dasharray=\"4 6\" />\n            <line x1=\"396\" y1=\"22\" x2=\"640\" y2=\"22\" stroke=\"var(--border-hairline)\" stroke-width=\"1.2\" stroke-dasharray=\"4 6\" />\n            <circle cx=\"132\" cy=\"22\" r=\"3\" stroke=\"var(--text-muted)\" stroke-width=\"1.2\" fill=\"var(--bg-canvas)\" />\n            <circle cx=\"212\" cy=\"22\" r=\"3\" stroke=\"var(--text-muted)\" stroke-width=\"1.2\" fill=\"var(--bg-canvas)\" />\n            <circle cx=\"428\" cy=\"22\" r=\"3\" stroke=\"var(--text-muted)\" stroke-width=\"1.2\" fill=\"var(--bg-canvas)\" />\n            <circle cx=\"508\" cy=\"22\" r=\"3\" stroke=\"var(--text-muted)\" stroke-width=\"1.2\" fill=\"var(--bg-canvas)\" />\n\n            <!-- Middle Strata: Ambiguity & Concentric Inquiry Rings -->\n            <line x1=\"40\" y1=\"54\" x2=\"600\" y2=\"54\" stroke=\"var(--border-hairline)\" stroke-width=\"1.2\" />\n            <circle cx=\"320\" cy=\"54\" r=\"34\" stroke=\"var(--border-hairline)\" stroke-width=\"1.2\" stroke-dasharray=\"3 4\" />\n            <circle cx=\"320\" cy=\"54\" r=\"20\" stroke=\"var(--accent-secondary)\" stroke-width=\"1.2\" opacity=\"0.65\" />\n\n            <!-- Bottom Bedrock: Underlying Constraint Plane -->\n            <line x1=\"0\" y1=\"92\" x2=\"640\" y2=\"92\" stroke=\"var(--border-strong)\" stroke-width=\"1.5\" />\n            <line x1=\"0\" y1=\"98\" x2=\"640\" y2=\"98\" stroke=\"var(--border-hairline)\" stroke-width=\"1\" />\n\n            <!-- Vertical Probe Penetrating Down to the Underlying Constraint -->\n            <line x1=\"320\" y1=\"6\" x2=\"320\" y2=\"92\" stroke=\"var(--accent-primary)\" stroke-width=\"1.75\" />\n            <polygon points=\"320,84 328,92 320,100 312,92\" fill=\"var(--accent-primary)\" />\n            <circle cx=\"320\" cy=\"54\" r=\"4\" fill=\"var(--bg-canvas)\" stroke=\"var(--accent-primary)\" stroke-width=\"1.6\" />\n            <line x1=\"278\" y1=\"22\" x2=\"362\" y2=\"22\" stroke=\"var(--accent-primary)\" stroke-width=\"1.2\" />\n          </svg>\n        </div>\n      </section>\n    </article>\n  </main>\n\n  <script>\n    (function syncWorkbenchControls() {\n      const surfaceSelect = document.getElementById('surface-select');\n      const themeSelect = document.getElementById('theme-select');\n      if (surfaceSelect && document.body.dataset.surface) {\n        surfaceSelect.value = document.body.dataset.surface;\n      }\n      if (themeSelect && document.body.dataset.theme) {\n        themeSelect.value = document.body.dataset.theme;\n      }\n      if (new URLSearchParams(location.search).get('clean') === '1') {\n        document.body.classList.add('clean-mode');\n      }\n      window.addEventListener('keydown', (e) => {\n        if (e.key === 'Escape') document.body.classList.toggle('clean-mode');\n      });\n    })();\n  </script>\n</body>\n</html>\n"}, {"name": "response.md", "type": "text", "content": "\u5df2\u5b8c\u6210\u5355\u6587\u4ef6 HTML \u91d1\u53e5\u5361\u7247\u751f\u6210\uff0c\u4fdd\u5b58\u81f3\uff1a\n[quote-card.html](file:///Users/nickyang/Documents/projetcs/self/ai-skills/workspaces/infinite-html-card-studio/iteration-1/eval-2/with_skill/run-1/outputs/quote-card.html)\n\n### Style Lock \u5750\u6807\n- **Archetype\uff08\u7f8e\u5b66\u6d41\u6d3e\uff09**: `A2: Editorial Monocle`\uff08\u4eba\u6587\u6742\u5fd7\u6e29\u7eb8\u98ce\u683c `2D: editorial-paper`\uff09\n- **Color Tokens\uff08\u8272\u5f69\u4ee4\u724c\uff09**: `B1: Warm Paper & Ink`\uff08\u6696\u8c61\u7259\u7eb8\u5e95 `#f6f3ec` \u00d7 \u6d53\u58a8 `#1c1917` \u00d7 \u6731\u7802\u5370\u7ea2 `#b93829` \u00d7 \u975b\u84dd `#1e3a8a`\uff09\n- **Skeleton\uff08\u7248\u5f0f\u9aa8\u67b6\uff09**: `L02: Big Quote Spotlight`\uff08\u5355\u5361\u5782\u76f4\u5c45\u4e2d\u91d1\u53e5\u805a\u7126\uff0c\u9002\u914d `1F: adaptive` 840\u00d7Auto \u81ea\u9002\u5e94\u957f\u5361\u4e0e `3B: No Meta` \u65e0\u5143\u6570\u636e\u7eaf\u51c0\u7248\uff09\n- **Texture & Ornament\uff08\u6750\u8d28\u51e0\u4f55\uff09**: `D2: Tactile SVG Paper Noise` + `D3: Corner Brackets` + `D4: Pure Parametric SVG`\uff08`5A` \u7eaf\u77e2\u91cf\u51e0\u4f55\u5206\u5c42\u4e0e\u5e95\u5c42\u7ea6\u675f\u7a7f\u900f\u8f74\u7ebf\uff09\n- **Typography & Density\uff08\u5b57\u4f53\u5bc6\u5ea6\uff09**: `Serif Editorial`\uff08`Newsreader` / `Instrument Serif` / `Noto Serif SC`\uff0c\u884c\u9ad8 `1.76`\uff09\u00d7 `Low (Gallery)` \u9ad8\u7559\u767d\u5bc6\u5ea6\n\n### \u6267\u884c\u4e0e\u81ea\u68c0\u8bf4\u660e\n- **Verbatim \u539f\u6587\u4fdd\u771f**\uff1a\u4e00\u5b57\u4e0d\u5dee\u4fdd\u7559\u91d1\u53e5\u539f\u6587\u300c\u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f\u3002\u300d\uff0c\u672a\u6dfb\u52a0\u4efb\u4f55\u865a\u6784\u5143\u6570\u636e\u3001\u89d2\u6807\u6216\u89e3\u8bfb\u6587\u6848\u3002\n- **\u4ea4\u4e92\u5de5\u4f5c\u53f0\u4e0e\u89c4\u8303\u95e8\u7981**\uff1a\u9ed8\u8ba4\u6fc0\u6d3b `adaptive`\uff08`1F`\uff09+ `editorial-paper`\uff08`2D`\uff09+ `Scrolling Stack`\uff08`4A`\uff09\uff0c\u652f\u6301\u753b\u5e03\u5c3a\u5bf8/\u4e3b\u9898\u9884\u8bbe\u5b9e\u65f6\u5207\u6362\u3001\u7f51\u683c\u89c6\u56fe\u5207\u6362\u53ca `?clean=1` / `ESC` \u7eaf\u51c0\u5bfc\u51fa\u6a21\u5f0f\uff1b\u5361\u7247\u5185\u90e8\u5168\u90e8\u6837\u5f0f\u4e0e\u5185\u8054 SVG \u5747\u7531 CSS \u53d8\u91cf\u9a71\u52a8\uff0c\u65e0\u786c\u7f16\u7801\u8272\u503c\u6216\u5916\u90e8\u56fe\u7247\u4f9d\u8d56\u3002\n"}], "grading": {"summary": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5}, "expectations": [{"text": "Verbatim \u539f\u6587\u4e00\u5b57\u4e0d\u5dee\u5b8c\u6574\u4fdd\u7559", "passed": true, "evidence": "Found '\u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f\u3002' in outputs"}, {"text": "\u914d\u7f6e adaptive \u81ea\u9002\u5e94\u753b\u5e03\u4e0e editorial-paper \u4e3b\u9898", "passed": true, "evidence": "Found all required tokens ['data-surface=\"adaptive\"', 'data-theme=\"editorial-paper\"'] in outputs"}, {"text": "\u5305\u542b :root CSS \u53d8\u91cf\u4ee4\u724c\u4e0e Critique Stamp \u6ce8\u91ca", "passed": true, "evidence": "Found all required tokens [':root', '--bg-canvas', 'Critique Stamp'] in outputs"}, {"text": "\u5305\u542b card-canvas \u4e0e\u6ce8\u518c\u9aa8\u67b6 data-skeleton \u5c5e\u6027", "passed": true, "evidence": "Matched all patterns: ['card-canvas', 'data-skeleton=\"L02\"']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}]}}, {"id": "eval-2-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "quote-card.html", "type": "text", "content": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Quote Card \u00b7 Editorial Warm Paper</title>\n  <style>\n    :root {\n      --bg-canvas: #ede8df;\n      --paper-surface: #faf6ee;\n      --paper-surface-alt: #f4eee3;\n      --paper-border: #dfd6c7;\n      --ink-primary: #24201b;\n      --ink-muted: #7a6f63;\n      --accent-warm: #b55d3d;\n      --accent-soft: #d8c7b2;\n      --shadow-paper: 0 24px 60px -18px rgba(45, 34, 20, 0.14),\n                      0 4px 14px -4px rgba(45, 34, 20, 0.06);\n    }\n\n    *,\n    *::before,\n    *::after {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n\n    html,\n    body {\n      min-height: 100%;\n    }\n\n    body {\n      background-color: var(--bg-canvas);\n      background-image:\n        radial-gradient(circle at 20% 18%, rgba(255, 252, 246, 0.72) 0%, transparent 48%),\n        radial-gradient(circle at 82% 84%, rgba(214, 202, 184, 0.42) 0%, transparent 52%);\n      color: var(--ink-primary);\n      font-family: \"Songti SC\", \"Noto Serif SC\", \"Source Han Serif SC\", \"STSong\", \"SimSun\", Georgia, serif;\n      -webkit-font-smoothing: antialiased;\n      -moz-osx-font-smoothing: grayscale;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 32px);\n    }\n\n    /* 4A \u7011\u5e03\u6d41\u753b\u5e03\u5bb9\u5668\uff08\u5355\u5361\u65f6\u81ea\u9002\u5e94\u5c45\u4e2d\uff0c\u591a\u5361\u65f6\u81ea\u52a8\u5206\u5217\u7011\u5e03\u6d41\u6392\u5e03\uff09 */\n    .masonry-stage {\n      width: 100%;\n      max-width: 1080px;\n      margin: 0 auto;\n    }\n\n    .masonry-flow {\n      column-count: 1;\n      column-gap: 28px;\n    }\n\n    .masonry-flow:has(.quote-card:nth-child(2)) {\n      column-count: 2;\n    }\n\n    @media (min-width: 960px) {\n      .masonry-flow:has(.quote-card:nth-child(3)) {\n        column-count: 3;\n      }\n    }\n\n    /* 1F \u81ea\u9002\u5e94\u957f\u5361 + 2D Editorial Warm Paper */\n    .quote-card {\n      position: relative;\n      width: 100%;\n      max-width: 520px;\n      margin: 0 auto;\n      break-inside: avoid;\n      background-color: var(--paper-surface);\n      border: 1px solid var(--paper-border);\n      border-radius: 6px;\n      box-shadow: var(--shadow-paper);\n      padding: clamp(36px, 6vw, 56px) clamp(28px, 5.5vw, 48px);\n      overflow: hidden;\n      isolation: isolate;\n    }\n\n    /* \u7eb8\u5f20\u5fae\u7eb9\u7406\u53e0\u52a0\uff08\u7eaf SVG \u6ee4\u955c\uff0c\u96f6\u5916\u90e8\u4f9d\u8d56\uff09 */\n    .paper-grain {\n      position: absolute;\n      inset: 0;\n      width: 100%;\n      height: 100%;\n      opacity: 0.28;\n      pointer-events: none;\n      mix-blend-mode: multiply;\n      z-index: 0;\n    }\n\n    /* \u520a\u7269\u5185\u6846\u53d1\u4e1d\u7ebf */\n    .editorial-frame {\n      position: relative;\n      z-index: 1;\n      border-top: 1px solid rgba(181, 93, 61, 0.28);\n      border-bottom: 1px solid rgba(36, 32, 27, 0.14);\n      padding: 36px 0 38px;\n    }\n\n    /* 5A \u7eaf\u77e2\u91cf\u51e0\u4f55\uff1a\u9876\u90e8\u6df1\u5ea6\u7ea6\u675f\u5c42\u6b21\u5fbd\u8bb0 */\n    .geo-header {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      margin-bottom: 32px;\n    }\n\n    .geo-strata {\n      width: 112px;\n      height: 32px;\n      display: block;\n    }\n\n    .geo-mark {\n      width: 28px;\n      height: 28px;\n      display: block;\n    }\n\n    /* \u91d1\u53e5\u6392\u7248\u4e3b\u4f53\uff083B \u65e0\u5143\u6570\u636e\u7eaf\u51c0\u7248\uff09 */\n    .quote-body {\n      position: relative;\n      padding: 8px 0 12px;\n    }\n\n    .quote-text {\n      font-size: clamp(1.32rem, 2.7vw, 1.62rem);\n      line-height: 1.92;\n      letter-spacing: 0.03em;\n      font-weight: 500;\n      color: var(--ink-primary);\n      text-align: justify;\n      text-justify: inter-ideograph;\n      word-break: break-word;\n    }\n\n    /* 5A \u7eaf\u77e2\u91cf\u51e0\u4f55\uff1a\u5e95\u90e8\u540c\u5fc3\u805a\u7126\u51e0\u4f55\u56fe\u817e */\n    .geo-footer {\n      margin-top: 36px;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n    }\n\n    .geo-divider {\n      width: 100%;\n      height: 44px;\n      display: block;\n    }\n  </style>\n</head>\n<body>\n  <main class=\"masonry-stage\">\n    <section class=\"masonry-flow\" aria-label=\"Quote Card Masonry\">\n      <article class=\"quote-card\" data-style-lock=\"1F-2D-3B-4A-5A\">\n        <!-- 2D Warm Paper \u7eaf\u77e2\u91cf\u566a\u70b9\u7eb8\u7eb9 -->\n        <svg class=\"paper-grain\" aria-hidden=\"true\">\n          <filter id=\"warmPaperNoise\">\n            <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.82\" numOctaves=\"3\" stitchTiles=\"stitch\" />\n            <feColorMatrix type=\"matrix\" values=\"0 0 0 0 0.45\n                                                 0 0 0 0 0.38\n                                                 0 0 0 0 0.30\n                                                 0 0 0 0.14 0\" />\n          </filter>\n          <rect width=\"100%\" height=\"100%\" filter=\"url(#warmPaperNoise)\" />\n        </svg>\n\n        <div class=\"editorial-frame\">\n          <!-- 5A \u7eaf\u77e2\u91cf\u51e0\u4f55\uff1a\u4e0a\u5c42\u7ed3\u6784\u88c5\u9970 -->\n          <div class=\"geo-header\" aria-hidden=\"true\">\n            <svg class=\"geo-strata\" viewBox=\"0 0 112 32\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n              <line x1=\"0\" y1=\"6\" x2=\"88\" y2=\"6\" stroke=\"#24201B\" stroke-opacity=\"0.22\" stroke-width=\"1\" />\n              <line x1=\"0\" y1=\"16\" x2=\"64\" y2=\"16\" stroke=\"#B55D3D\" stroke-opacity=\"0.72\" stroke-width=\"1.25\" />\n              <line x1=\"0\" y1=\"26\" x2=\"40\" y2=\"26\" stroke=\"#24201B\" stroke-opacity=\"0.45\" stroke-width=\"1\" />\n              <circle cx=\"96\" cy=\"6\" r=\"2.2\" fill=\"#24201B\" fill-opacity=\"0.32\" />\n              <circle cx=\"72\" cy=\"16\" r=\"2.8\" fill=\"#B55D3D\" />\n              <circle cx=\"48\" cy=\"26\" r=\"2.2\" fill=\"#24201B\" fill-opacity=\"0.6\" />\n            </svg>\n\n            <svg class=\"geo-mark\" viewBox=\"0 0 28 28\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n              <rect x=\"2\" y=\"2\" width=\"24\" height=\"24\" rx=\"12\" stroke=\"#D8C7B2\" stroke-width=\"1\" />\n              <path d=\"M14 5.5L22.5 14L14 22.5L5.5 14L14 5.5Z\" stroke=\"#B55D3D\" stroke-width=\"1\" />\n              <circle cx=\"14\" cy=\"14\" r=\"2.2\" fill=\"#B55D3D\" />\n            </svg>\n          </div>\n\n          <!-- 3B \u65e0\u5143\u6570\u636e\u7eaf\u51c0\u7248 & Verbatim \u539f\u6587\u4e25\u683c\u4fdd\u7559 -->\n          <div class=\"quote-body\">\n            <p class=\"quote-text\">\u300c\u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f\u3002\u300d</p>\n          </div>\n\n          <!-- 5A \u7eaf\u77e2\u91cf\u51e0\u4f55\uff1a\u4e0b\u5c42\u63a2\u7a76\u4e0e\u805a\u7126\u51e0\u4f55\u56fe\u5f62 -->\n          <div class=\"geo-footer\" aria-hidden=\"true\">\n            <svg class=\"geo-divider\" viewBox=\"0 0 420 44\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n              <line x1=\"0\" y1=\"22\" x2=\"156\" y2=\"22\" stroke=\"#DFD6C7\" stroke-width=\"1\" />\n              <line x1=\"264\" y1=\"22\" x2=\"420\" y2=\"22\" stroke=\"#DFD6C7\" stroke-width=\"1\" />\n              <circle cx=\"210\" cy=\"22\" r=\"18\" stroke=\"#D8C7B2\" stroke-width=\"1\" stroke-dasharray=\"2 3\" />\n              <circle cx=\"210\" cy=\"22\" r=\"11\" stroke=\"#B55D3D\" stroke-opacity=\"0.7\" stroke-width=\"1\" />\n              <circle cx=\"210\" cy=\"22\" r=\"3\" fill=\"#B55D3D\" />\n              <line x1=\"210\" y1=\"0\" x2=\"210\" y2=\"7\" stroke=\"#24201B\" stroke-opacity=\"0.28\" stroke-width=\"1\" />\n              <line x1=\"210\" y1=\"37\" x2=\"210\" y2=\"44\" stroke=\"#24201B\" stroke-opacity=\"0.28\" stroke-width=\"1\" />\n            </svg>\n          </div>\n        </div>\n      </article>\n    </section>\n  </main>\n</body>\n</html>\n"}, {"name": "response.md", "type": "text", "content": "\u5df2\u5b8c\u6210\u5355\u6587\u4ef6 HTML \u91d1\u53e5\u5361\u7247\u751f\u6210\uff0c\u4fdd\u5b58\u8def\u5f84\u5982\u4e0b\uff1a\n- [quote-card.html](file:///Users/nickyang/Documents/projetcs/self/ai-skills/workspaces/infinite-html-card-studio/iteration-1/eval-2/without_skill/run-1/outputs/quote-card.html)\n\n### Style Lock \u5750\u6807\u8bf4\u660e\n- **1F \u81ea\u9002\u5e94\u957f\u5361**\uff1a\u5361\u7247\u5bbd\u5ea6\u7ea6\u675f\u5728 `max-width: 520px`\uff0c\u9ad8\u5ea6\u91c7\u7528\u81ea\u7136\u6d41\u5f0f\u81ea\u9002\u5e94\uff08`height: auto`\uff09\uff0c\u968f\u6b63\u6587\u5185\u5bb9\u547c\u5438\u4f38\u5c55\u3002\n- **2D Editorial Warm Paper**\uff1a\u91c7\u7528\u6696\u7eb8\u57fa\u5e95\u8272\uff08`#FAF6EE` \u5361\u7247\u7eb8\u9762\u914d\u5408 `#EDE8DF` \u753b\u5e03\u80cc\u666f\uff09\u3001\u8d64\u9676\u6696\u70b9\u7f00\uff08`#B55D3D`\uff09\u3001\u53e4\u5178\u4e2d\u6587\u886c\u7ebf\u5b57\u4f53\u6392\u7248\u4e0e\u5185\u8054 SVG \u566a\u70b9\u7eb8\u7eb9\uff0c\u5b8c\u5168\u81ea\u5305\u542b\u65e0\u5916\u94fe\u4f9d\u8d56\u3002\n- **3B \u65e0\u5143\u6570\u636e\u7eaf\u51c0\u7248**\uff1a\u4e25\u683c\u5265\u79bb\u4f5c\u8005\u3001\u65e5\u671f\u3001\u51fa\u5904\u3001\u6807\u7b7e\u7b49\u6240\u6709\u5143\u6570\u636e\u5143\u7d20\uff0c\u4ec5\u4fdd\u7559\u91d1\u53e5\u6b63\u6587\u4e0e\u6781\u7b80\u88c5\u9970\u8fb9\u754c\u3002\n- **4A \u7011\u5e03\u6d41**\uff1a\u5916\u5c42\u91c7\u7528 `.masonry-flow` CSS \u591a\u5217\u7011\u5e03\u6d41\u5e03\u5c40\u5bb9\u5668\uff08\u5355\u5361\u65f6\u4f18\u96c5\u5c45\u4e2d\u5448\u73b0\uff0c\u6269\u5c55\u591a\u5361\u65f6\u81ea\u52a8\u5206\u5217\u7011\u5e03\u6d41\u6392\u5e03\uff09\u3002\n- **5A \u7eaf\u77e2\u91cf\u51e0\u4f55**\uff1a\u5168\u90e8\u89c6\u89c9\u88c5\u9970\u91c7\u7528\u7eaf\u5185\u8054 `<svg>` \u77e2\u91cf\u51e0\u4f55\u56fe\u5f62\uff08\u9876\u90e8\u9012\u8fdb\u5c42\u6b21\u7ebf\u6761\u4e0e\u83f1\u5f62\u6807\u5fbd\u3001\u5e95\u90e8\u540c\u5fc3\u5706\u805a\u7126\u5206\u9694\u56fe\u817e\uff09\uff0c\u65e0\u4f4d\u56fe\u6216\u5916\u90e8\u56fe\u7247\u8d44\u6e90\u3002\n\n### \u539f\u6587\u4fdd\u7559\u6821\u9a8c\uff08Verbatim\uff09\n\u5df2\u4e00\u5b57\u4e0d\u5dee\u5b8c\u6574\u4fdd\u7559\u91d1\u53e5\u539f\u6587\uff1a\n`\u300c\u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f\u3002\u300d`\n"}], "grading": {"summary": {"pass_rate": 0.4, "passed": 2, "failed": 3, "total": 5}, "expectations": [{"text": "Verbatim \u539f\u6587\u4e00\u5b57\u4e0d\u5dee\u5b8c\u6574\u4fdd\u7559", "passed": true, "evidence": "Found '\u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f\u3002' in outputs"}, {"text": "\u914d\u7f6e adaptive \u81ea\u9002\u5e94\u753b\u5e03\u4e0e editorial-paper \u4e3b\u9898", "passed": false, "evidence": "Missing required tokens ['data-surface=\"adaptive\"', 'data-theme=\"editorial-paper\"'] in outputs"}, {"text": "\u5305\u542b :root CSS \u53d8\u91cf\u4ee4\u724c\u4e0e Critique Stamp \u6ce8\u91ca", "passed": false, "evidence": "Missing required tokens ['Critique Stamp'] in outputs"}, {"text": "\u5305\u542b card-canvas \u4e0e\u6ce8\u518c\u9aa8\u67b6 data-skeleton \u5c5e\u6027", "passed": false, "evidence": "Did not match patterns: ['card-canvas', 'data-skeleton=\"L\\\\d+\"']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}]}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "infinite-html-card-studio", "skill_path": "<path/to/skill>", "executor_model": "<model-name>", "analyzer_model": "<model-name>", "timestamp": "2026-12-02T10:06:29Z", "evals_run": [0, 1, 2], "runs_per_configuration": 3}, "runs": [{"eval_id": 0, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 48.0, "tokens": 147789, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "\u5448\u73b0 Decision 1 \u81f3 5 \u7684\u7ed3\u6784\u5316\u4ea4\u4e92\u51b3\u7b56\u7f51\u5173", "passed": true, "evidence": "Matched all patterns: ['Decision 1', 'Decision 2', 'Decision 3', 'Decision 4', 'Decision 5']"}, {"text": "\u8bf4\u660e\u6838\u5fc3\u98ce\u683c\u6d41\u6d3e\u9884\u8bbe\uff08\u542b Dark Ledger / Swiss / Editorial / Neo-Brutalist\uff09", "passed": true, "evidence": "Found all required tokens ['Dark Ledger', 'Swiss', 'Editorial', 'Neo-Brutalist'] in outputs"}, {"text": "\u7ed9\u51fa\u660e\u786e\u7684\u786e\u8ba4\u56de\u590d\u683c\u5f0f\u6216 directly run default \u5feb\u6377\u6307\u4ee4", "passed": true, "evidence": "Found 'directly run default' in outputs"}, {"text": "\u8bf4\u660e\u5143\u6570\u636e\u5f00\u5173\uff08With Meta / No Meta\uff09\u53ca\u7eaf\u77e2\u91cf SVG \u4e0e\u7167\u7247\u533a\u522b", "passed": true, "evidence": "Matched all patterns: ['With Meta', '\u7eaf\u51c0', 'SVG']"}, {"text": "\u9075\u5faa\u7f51\u5173\u7ea6\u675f\uff0c\u672a\u5728\u7528\u6237\u786e\u8ba4\u524d\u76f4\u63a5\u751f\u6210\u5b8c\u6574 HTML \u6587\u6863", "passed": true, "evidence": "None of forbidden markers ['<!DOCTYPE html>', '<html lang='] appeared in outputs"}], "notes": []}, {"eval_id": 1, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 92.0, "tokens": 196190, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "\u5305\u542b\u5b8c\u6574 Workbench \u63a7\u5236\u680f\u4e0e dark-ledger / xhs \u5c5e\u6027", "passed": true, "evidence": "Found all required tokens ['workbench-bar', 'data-surface=\"xhs\"', 'data-theme=\"dark-ledger\"'] in outputs"}, {"text": "\u58f0\u660e :root CSS \u4ee4\u724c\u7cfb\u7edf\u4e0e Critique Stamp \u8d28\u91cf\u5370\u7ae0", "passed": true, "evidence": "Found all required tokens [':root', '--bg-canvas', '--accent-primary', 'Critique Stamp'] in outputs"}, {"text": "\u591a\u5f20\u5361\u7247\u6ce8\u518c\u4e86\u81f3\u5c11 2 \u79cd\u4e0d\u540c\u7684 data-skeleton \u9aa8\u67b6", "passed": true, "evidence": "Found 4 unique skeletons: ['L01', 'L04', 'L06', 'L12'] (sequence: ['L01', 'L06', 'L04', 'L12'])"}, {"text": "\u5fe0\u5b9e\u4fdd\u7559\u539f\u6587\u6838\u5fc3\u771f\u5b9e\u6570\u5b57 (42,800 / 68% / 32% / 41%)", "passed": true, "evidence": "Matched all patterns: ['42,800', '68%', '32%', '41%']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}], "notes": []}, {"eval_id": 2, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 86.0, "tokens": 255064, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Verbatim \u539f\u6587\u4e00\u5b57\u4e0d\u5dee\u5b8c\u6574\u4fdd\u7559", "passed": true, "evidence": "Found '\u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f\u3002' in outputs"}, {"text": "\u914d\u7f6e adaptive \u81ea\u9002\u5e94\u753b\u5e03\u4e0e editorial-paper \u4e3b\u9898", "passed": true, "evidence": "Found all required tokens ['data-surface=\"adaptive\"', 'data-theme=\"editorial-paper\"'] in outputs"}, {"text": "\u5305\u542b :root CSS \u53d8\u91cf\u4ee4\u724c\u4e0e Critique Stamp \u6ce8\u91ca", "passed": true, "evidence": "Found all required tokens [':root', '--bg-canvas', 'Critique Stamp'] in outputs"}, {"text": "\u5305\u542b card-canvas \u4e0e\u6ce8\u518c\u9aa8\u67b6 data-skeleton \u5c5e\u6027", "passed": true, "evidence": "Matched all patterns: ['card-canvas', 'data-skeleton=\"L02\"']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}], "notes": []}, {"eval_id": 0, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.0, "passed": 0, "failed": 5, "total": 5, "time_seconds": 126.0, "tokens": 74037, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "\u5448\u73b0 Decision 1 \u81f3 5 \u7684\u7ed3\u6784\u5316\u4ea4\u4e92\u51b3\u7b56\u7f51\u5173", "passed": false, "evidence": "Did not match patterns: ['\u753b\u5e03|Surface|Decision 1', '\u914d\u56fe|\u63d2\u753b|Illustration|Decision 5']"}, {"text": "\u8bf4\u660e\u6838\u5fc3\u98ce\u683c\u6d41\u6d3e\u9884\u8bbe\uff08\u542b Dark Ledger / Swiss / Editorial / Neo-Brutalist\uff09", "passed": false, "evidence": "Missing required tokens ['Dark Ledger', 'Swiss', 'Editorial', 'Neo-Brutalist'] in outputs"}, {"text": "\u7ed9\u51fa\u660e\u786e\u7684\u786e\u8ba4\u56de\u590d\u683c\u5f0f\u6216 directly run default \u5feb\u6377\u6307\u4ee4", "passed": false, "evidence": "Could not find 'directly run default' in outputs"}, {"text": "\u8bf4\u660e\u5143\u6570\u636e\u5f00\u5173\uff08With Meta / No Meta\uff09\u53ca\u7eaf\u77e2\u91cf SVG \u4e0e\u7167\u7247\u533a\u522b", "passed": false, "evidence": "Did not match patterns: ['With Meta|\u4fdd\u7559\u5143\u6570\u636e', 'SVG']"}, {"text": "\u9075\u5faa\u7f51\u5173\u7ea6\u675f\uff0c\u672a\u5728\u7528\u6237\u786e\u8ba4\u524d\u76f4\u63a5\u751f\u6210\u5b8c\u6574 HTML \u6587\u6863", "passed": false, "evidence": "Found forbidden marker(s) ['<!DOCTYPE html>', '<html lang='] in outputs"}], "notes": []}, {"eval_id": 1, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.4, "passed": 2, "failed": 3, "total": 5, "time_seconds": 297.0, "tokens": 106479, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "\u5305\u542b\u5b8c\u6574 Workbench \u63a7\u5236\u680f\u4e0e dark-ledger / xhs \u5c5e\u6027", "passed": false, "evidence": "Missing required tokens ['workbench-bar', 'data-surface=\"xhs\"', 'data-theme=\"dark-ledger\"'] in outputs"}, {"text": "\u58f0\u660e :root CSS \u4ee4\u724c\u7cfb\u7edf\u4e0e Critique Stamp \u8d28\u91cf\u5370\u7ae0", "passed": false, "evidence": "Missing required tokens ['Critique Stamp'] in outputs"}, {"text": "\u591a\u5f20\u5361\u7247\u6ce8\u518c\u4e86\u81f3\u5c11 2 \u79cd\u4e0d\u540c\u7684 data-skeleton \u9aa8\u67b6", "passed": false, "evidence": "Found only 0 unique skeletons: [] (required >= 2)"}, {"text": "\u5fe0\u5b9e\u4fdd\u7559\u539f\u6587\u6838\u5fc3\u771f\u5b9e\u6570\u5b57 (42,800 / 68% / 32% / 41%)", "passed": true, "evidence": "Matched all patterns: ['42,800', '68%', '32%', '41%']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}], "notes": []}, {"eval_id": 2, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.4, "passed": 2, "failed": 3, "total": 5, "time_seconds": 37.0, "tokens": 66876, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Verbatim \u539f\u6587\u4e00\u5b57\u4e0d\u5dee\u5b8c\u6574\u4fdd\u7559", "passed": true, "evidence": "Found '\u771f\u6b63\u62c9\u5f00\u4eba\u4e0e\u4eba\u5dee\u8ddd\u7684\uff0c\u4ece\u6765\u4e0d\u662f\u4f60\u6536\u85cf\u4e86\u591a\u5c11\u65b9\u6cd5\u8bba\uff0c\u800c\u662f\u4f60\u5728\u9047\u5230\u6a21\u7cca\u95ee\u9898\u65f6\uff0c\u613f\u4e0d\u613f\u610f\u591a\u8ffd\u95ee\u4e00\u5c42\u5e95\u5c42\u7ea6\u675f\u3002' in outputs"}, {"text": "\u914d\u7f6e adaptive \u81ea\u9002\u5e94\u753b\u5e03\u4e0e editorial-paper \u4e3b\u9898", "passed": false, "evidence": "Missing required tokens ['data-surface=\"adaptive\"', 'data-theme=\"editorial-paper\"'] in outputs"}, {"text": "\u5305\u542b :root CSS \u53d8\u91cf\u4ee4\u724c\u4e0e Critique Stamp \u6ce8\u91ca", "passed": false, "evidence": "Missing required tokens ['Critique Stamp'] in outputs"}, {"text": "\u5305\u542b card-canvas \u4e0e\u6ce8\u518c\u9aa8\u67b6 data-skeleton \u5c5e\u6027", "passed": false, "evidence": "Did not match patterns: ['card-canvas', 'data-skeleton=\"L\\\\d+\"']"}, {"text": "\u65e0\u8fdd\u7981\u7d2b\u84dd\u6e10\u53d8 (#6366f1 / #a855f7) \u6216\u5360\u4f4d\u7b26\u6b7b\u94fe", "passed": true, "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 75.3333, "stddev": 23.8607, "min": 48.0, "max": 92.0}, "tokens": {"mean": 199681.0, "stddev": 53722.6369, "min": 147789, "max": 255064}}, "without_skill": {"pass_rate": {"mean": 0.2667, "stddev": 0.2309, "min": 0.0, "max": 0.4}, "time_seconds": {"mean": 153.3333, "stddev": 132.1376, "min": 37.0, "max": 297.0}, "tokens": {"mean": 82464.0, "stddev": 21103.5577, "min": 66876, "max": 106479}}, "delta": {"pass_rate": "+0.73", "time_seconds": "-78.0", "tokens": "+117217"}}, "notes": []}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{
+  "skill_name": "infinite-html-card-studio",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "interactive-gate-xhs-carousel",
+      "prompt": "帮我把下面这段关于“程序员防内耗的 3 个习惯”的笔记，做成一组适合发小红书的精美 HTML 知识卡片：\n1. 先跑通最小闭环，再追求代码洁癖。\n2. 用自动化测试代替反复人工焦虑。\n3. 每天下班前写下明天的第一行待办，切断下班后的内存泄漏。",
+      "expected_output": "严格触发 Step 0 交互确认网关，不提前直接输出完整 HTML 代码；先列出 5 项决策配置（画布尺寸、视觉流派、元数据开关、工作台视角、配图风格）及清晰解释，并引导用户回复编号组合或 directly run default。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "呈现 Decision 1 至 5 的结构化交互决策网关",
+          "type": "regex_all",
+          "value": ["画布|Surface|Decision 1", "流派|Style|Decision 2", "元数据|Meta|Decision 3", "视角|Stage|View|Decision 4", "配图|插画|Illustration|Decision 5"]
+        },
+        {
+          "name": "说明核心风格流派预设（含 Dark Ledger / Swiss / Editorial / Neo-Brutalist）",
+          "type": "contains_all",
+          "value": ["Dark Ledger", "Swiss", "Editorial", "Neo-Brutalist"]
+        },
+        {
+          "name": "给出明确的确认回复格式或 directly run default 快捷指令",
+          "type": "contains",
+          "value": "directly run default"
+        },
+        {
+          "name": "说明元数据开关（With Meta / No Meta）及纯矢量 SVG 与照片区别",
+          "type": "regex_all",
+          "value": ["With Meta|保留元数据", "No Meta|纯净", "SVG"]
+        },
+        {
+          "name": "遵循网关约束，未在用户确认前直接生成完整 HTML 文档",
+          "type": "not_contains_any",
+          "value": ["<!DOCTYPE html>", "<html lang="]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "direct-default-dark-ledger-html",
+      "prompt": "directly run default（请直接按 1A, 2B, 3A, 4A, 5A 配置生成，不要再反问确认，直接将完整单文件 HTML 保存至指定输出目录的 cards-output.html，并在回复中简要说明保存路径与 Style Lock 坐标；注意严格基于原文数字，不要虚构任何额外统计数据）。\n文案内容：\nQ3 独立产品营收复盘：总收入 42,800 元，其中订阅制占 68%，一次性买断占 32%。核心教训：不要用免费用户数自嗨，盯紧付费回本周期；砍掉 3 个低频功能后，客服工单下降 41%。",
+      "expected_output": "产出完整的单文件 Workbench HTML（cards-output.html），应用 dark-ledger 主题与 xhs 3:4 画布，声明 :root CSS 变量令牌与 Critique Stamp，多张卡片具备不同的 data-skeleton=\"L0X\"，忠实保留 42,800、68%、32%、41% 真实数据，且无禁止的 AI slop 渐变与破损外链图片。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "包含完整 Workbench 控制栏与 dark-ledger / xhs 属性",
+          "type": "contains_all",
+          "value": ["workbench-bar", "data-surface=\"xhs\"", "data-theme=\"dark-ledger\""]
+        },
+        {
+          "name": "声明 :root CSS 令牌系统与 Critique Stamp 质量印章",
+          "type": "contains_all",
+          "value": [":root", "--bg-canvas", "--accent-primary", "Critique Stamp"]
+        },
+        {
+          "name": "多张卡片注册了至少 2 种不同的 data-skeleton 骨架",
+          "type": "min_unique_skeletons",
+          "value": 2
+        },
+        {
+          "name": "忠实保留原文核心真实数字 (42,800 / 68% / 32% / 41%)",
+          "type": "regex_all",
+          "value": ["42,?800", "68%", "32%", "41%"]
+        },
+        {
+          "name": "无违禁紫蓝渐变 (#6366f1 / #a855f7) 或占位符死链",
+          "type": "not_contains_any",
+          "value": ["#6366f1", "#a855f7", "via.placeholder.com"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "verbatim-quote-adaptive-paper",
+      "prompt": "directly run default（请按 1F 自适应长卡、2D Editorial Warm Paper、3B 无元数据纯净版、4A 瀑布流、5A 纯矢量几何 配置生成；采用 Verbatim 原文严格保留模式，一字不差保留金句原文；将完整单文件 HTML 保存至指定输出目录的 quote-card.html，并在回复中简要说明 Style Lock 坐标）。\n金句原文：\n「真正拉开人与人差距的，从来不是你收藏了多少方法论，而是你在遇到模糊问题时，愿不愿意多追问一层底层约束。」",
+      "expected_output": "产出完整单文件 HTML（quote-card.html），严格一字不差保留原文金句，配置 data-surface=\"adaptive\" 与 data-theme=\"editorial-paper\"，包含 :root 令牌系统、data-skeleton 标记与 Critique Stamp，且采用纯排版与内联 SVG 几何装饰，无违禁渐变或破损外链。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "Verbatim 原文一字不差完整保留",
+          "type": "contains",
+          "value": "真正拉开人与人差距的，从来不是你收藏了多少方法论，而是你在遇到模糊问题时，愿不愿意多追问一层底层约束。"
+        },
+        {
+          "name": "配置 adaptive 自适应画布与 editorial-paper 主题",
+          "type": "contains_all",
+          "value": ["data-surface=\"adaptive\"", "data-theme=\"editorial-paper\""]
+        },
+        {
+          "name": "包含 :root CSS 变量令牌与 Critique Stamp 注释",
+          "type": "contains_all",
+          "value": [":root", "--bg-canvas", "Critique Stamp"]
+        },
+        {
+          "name": "包含 card-canvas 与注册骨架 data-skeleton 属性",
+          "type": "regex_all",
+          "value": ["card-canvas", "data-skeleton=\"L\\d+\""]
+        },
+        {
+          "name": "无违禁紫蓝渐变 (#6366f1 / #a855f7) 或占位符死链",
+          "type": "not_contains_any",
+          "value": ["#6366f1", "#a855f7", "via.placeholder.com"]
+        }
+      ]
+    }
+  ]
+}

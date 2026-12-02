@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "包含完整 Workbench 控制栏与 dark-ledger / xhs 属性",
+      "passed": true,
+      "evidence": "Found all required tokens ['workbench-bar', 'data-surface=\"xhs\"', 'data-theme=\"dark-ledger\"'] in outputs"
+    },
+    {
+      "text": "声明 :root CSS 令牌系统与 Critique Stamp 质量印章",
+      "passed": true,
+      "evidence": "Found all required tokens [':root', '--bg-canvas', '--accent-primary', 'Critique Stamp'] in outputs"
+    },
+    {
+      "text": "多张卡片注册了至少 2 种不同的 data-skeleton 骨架",
+      "passed": true,
+      "evidence": "Found 4 unique skeletons: ['L01', 'L04', 'L06', 'L12'] (sequence: ['L01', 'L06', 'L04', 'L12'])"
+    },
+    {
+      "text": "忠实保留原文核心真实数字 (42,800 / 68% / 32% / 41%)",
+      "passed": true,
+      "evidence": "Matched all patterns: ['42,800', '68%', '32%', '41%']"
+    },
+    {
+      "text": "无违禁紫蓝渐变 (#6366f1 / #a855f7) 或占位符死链",
+      "passed": true,
+      "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"
+    }
+  ]
+}

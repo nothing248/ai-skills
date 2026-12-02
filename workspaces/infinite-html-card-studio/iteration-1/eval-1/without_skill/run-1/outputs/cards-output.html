@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q3 独立产品营收复盘 — 信息卡片集</title>
+  <style>
+    :root {
+      --bg-canvas: #f3f1ec;
+      --bg-dot: rgba(24, 24, 27, 0.08);
+      --card-bg: #ffffff;
+      --card-surface: #f8f7f4;
+      --ink-primary: #141413;
+      --ink-secondary: #52524e;
+      --ink-muted: #85857e;
+      --border-subtle: rgba(20, 20, 19, 0.1);
+      --accent-primary: #1b4d3e;
+      --accent-primary-soft: rgba(27, 77, 62, 0.1);
+      --accent-secondary: #c26d38;
+      --accent-secondary-soft: rgba(194, 109, 56, 0.12);
+      --accent-alert: #9e3329;
+      --accent-alert-soft: rgba(158, 51, 41, 0.09);
+      --shadow-card: 0 20px 45px -18px rgba(20, 20, 19, 0.14), 0 2px 8px rgba(20, 20, 19, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 顶部画布工具栏 */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 28px;
+      background: rgba(243, 241, 236, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .studio-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .studio-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .style-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .style-lock-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    .studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-control {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-control:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .btn-control.active {
+      background: var(--ink-primary);
+      color: #ffffff;
+      border-color: var(--ink-primary);
+    }
+
+    /* 卡片画布容器 */
+    .canvas-stage {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 40px 28px 64px;
+    }
+
+    .cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .cards-grid.focus-mode {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cards-grid.focus-mode .card-frame {
+      transform: scale(1.06);
+      margin-bottom: 24px;
+    }
+
+    /* 单张信息卡片 (3:4 比例) */
+    .card-frame {
+      width: 390px;
+      min-height: 520px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-frame:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .card-footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* 卡片 1 专属样式 */
+    .hero-kicker {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .kpi-box {
+      background: var(--card-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px 20px;
+      position: relative;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-family: var(--font-sans);
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-primary);
+      line-height: 1.1;
+    }
+
+    .kpi-unit {
+      font-size: 18px;
+      font-weight: 700;
+      margin-left: 4px;
+      color: var(--ink-secondary);
+    }
+
+    .mini-stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-stat {
+      background: var(--card-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .mini-stat-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .mini-stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .mini-stat-num.accent-green {
+      color: var(--accent-primary);
+    }
+
+    .mini-stat-num.accent-amber {
+      color: var(--accent-secondary);
+    }
+
+    /* 卡片 2 专属样式 */
+    .section-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+
+    .chart-panel {
+      background: var(--card-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .legend-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .legend-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-pct {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding-left: 18px;
+      line-height: 1.2;
+    }
+
+    .ratio-bar-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e5e2db;
+    }
+
+    .ratio-bar-sub {
+      width: 68%;
+      background: var(--accent-primary);
+      height: 100%;
+    }
+
+    .ratio-bar-once {
+      width: 32%;
+      background: var(--accent-secondary);
+      height: 100%;
+    }
+
+    .callout-note {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent-primary);
+      background: var(--accent-primary-soft);
+      border-radius: 0 10px 10px 0;
+    }
+
+    /* 卡片 3 专属样式 */
+    .lesson-block {
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-surface);
+    }
+
+    .lesson-block.warning {
+      background: var(--accent-alert-soft);
+      border-color: rgba(158, 51, 41, 0.22);
+    }
+
+    .lesson-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .lesson-block.warning .lesson-pill {
+      background: var(--accent-alert);
+      color: #ffffff;
+    }
+
+    .lesson-block.action .lesson-pill {
+      background: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .lesson-headline {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--ink-primary);
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .impact-cell {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .impact-num {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .impact-num.cut {
+      color: var(--ink-primary);
+    }
+
+    .impact-num.drop {
+      color: var(--accent-primary);
+    }
+
+    .impact-caption {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .trend-bar-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .trend-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 480px) {
+      .canvas-stage {
+        padding: 20px 14px 40px;
+      }
+      .card-frame {
+        width: 100%;
+        min-height: 480px;
+        padding: 22px;
+      }
+    }
+
+    @media print {
+      .studio-bar {
+        display: none;
+      }
+      body {
+        background: #ffffff;
+      }
+      .cards-grid {
+        gap: 20px;
+      }
+      .card-frame {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-title-group">
+      <span class="studio-title">Q3 独立产品营收复盘 · 信息卡片画布</span>
+      <span class="style-lock-badge" title="Style Lock 坐标">
+        <span class="style-lock-dot"></span>
+        Style Lock: 1A · 2B · 3A · 4A · 5A
+      </span>
+    </div>
+    <div class="studio-controls">
+      <button type="button" class="btn-control active" id="btnGrid" onclick="setMode('grid')">并排网格</button>
+      <button type="button" class="btn-control" id="btnFocus" onclick="setMode('focus')">纵向聚焦</button>
+      <button type="button" class="btn-control" onclick="window.print()">打印 / 存为 PDF</button>
+    </div>
+  </header>
+
+  <main class="canvas-stage">
+    <section class="cards-grid" id="cardsGrid" aria-label="Q3 独立产品营收复盘卡片集">
+      
+      <!-- 卡片 1：总览封面卡 -->
+      <article class="card-frame">
+        <header class="card-header">
+          <span class="card-tag">Q3 REVIEW · 总览</span>
+          <span class="card-index">01 / 03</span>
+        </header>
+
+        <div class="card-body">
+          <div>
+            <p class="hero-kicker">独立产品季度经营复盘</p>
+            <h1 class="hero-title">Q3 独立产品营收复盘</h1>
+          </div>
+
+          <div class="kpi-box">
+            <div class="kpi-label">
+              <span>Q3 总收入</span>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-primary);">TOTAL REVENUE</span>
+            </div>
+            <div class="kpi-value">
+              42,800<span class="kpi-unit">元</span>
+            </div>
+          </div>
+
+          <div class="mini-stats-row">
+            <div class="mini-stat">
+              <div class="mini-stat-label">订阅制占比</div>
+              <div class="mini-stat-num accent-green">68%</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">一次性买断占比</div>
+              <div class="mini-stat-num accent-amber">32%</div>
+            </div>
+          </div>
+
+          <div class="callout-note">
+            <strong>核心方向：</strong>盯紧付费回本周期，做功能减法（砍掉 3 个低频功能后客服工单下降 41%）。
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <span>数据基准：Q3 复盘实录</span>
+          <span>1 / 3</span>
+        </footer>
+      </article>
+
+      <!-- 卡片 2：营收结构拆解卡 -->
+      <article class="card-frame">
+        <header class="card-header">
+          <span class="card-tag">01 · 营收结构</span>
+          <span class="card-index">02 / 03</span>
+        </header>
+
+        <div class="card-body">
+          <div>
+            <h2 class="section-title">订阅制占主导，<br />一次性买断为补充</h2>
+            <p class="section-desc">Q3 总收入 42,800 元的收入构成分布</p>
+          </div>
+
+          <div class="chart-panel">
+            <div class="donut-wrap">
+              <!-- 精确比例环形图：周长 2*PI*42 ≈ 263.89；68% = 179.45；32% = 84.44 -->
+              <svg width="124" height="124" viewBox="0 0 120 120" role="img" aria-label="订阅制 68% 与一次性买断 32% 环形比例图">
+                <circle cx="60" cy="60" r="42" fill="none" stroke="#e5e2db" stroke-width="16"></circle>
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="42"
+                  fill="none"
+                  stroke="#1b4d3e"
+                  stroke-width="16"
+                  stroke-dasharray="179.45 263.89"
+                  stroke-dashoffset="0"
+                  transform="rotate(-90 60 60)"
+                ></circle>
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="42"
+                  fill="none"
+                  stroke="#c26d38"
+                  stroke-width="16"
+                  stroke-dasharray="84.44 263.89"
+                  stroke-dashoffset="-179.45"
+                  transform="rotate(-90 60 60)"
+                ></circle>
+                <text x="60" y="57" text-anchor="middle" font-size="11" fill="#52524e" font-weight="600">总收入</text>
+                <text x="60" y="73" text-anchor="middle" font-size="13" fill="#141413" font-weight="800">42,800元</text>
+              </svg>
+
+              <div class="legend-list">
+                <div class="legend-item">
+                  <div class="legend-head">
+                    <span class="legend-swatch" style="background: var(--accent-primary);"></span>
+                    <span>订阅制</span>
+                  </div>
+                  <div class="legend-pct" style="color: var(--accent-primary);">68%</div>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-head">
+                    <span class="legend-swatch" style="background: var(--accent-secondary);"></span>
+                    <span>一次性买断</span>
+                  </div>
+                  <div class="legend-pct" style="color: var(--accent-secondary);">32%</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="ratio-bar-track" aria-hidden="true">
+                <div class="ratio-bar-sub"></div>
+                <div class="ratio-bar-once"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-top: 6px;">
+                <span>订阅制 68%</span>
+                <span>一次性买断 32%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-note">
+            订阅制贡献了 <strong>68%</strong> 的 Q3 营收，商业模型验证持续付费能力，其余 <strong>32%</strong> 来自一次性买断。
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <span>结构占比合计：100%</span>
+          <span>2 / 3</span>
+        </footer>
+      </article>
+
+      <!-- 卡片 3：核心教训与减法提效卡 -->
+      <article class="card-frame">
+        <header class="card-header">
+          <span class="card-tag">02 · 核心教训</span>
+          <span class="card-index">03 / 03</span>
+        </header>
+
+        <div class="card-body">
+          <div>
+            <h2 class="section-title">回归商业本质，<br />做功能减法提效</h2>
+            <p class="section-desc">Q3 实战沉淀的关键认知与产品调整结果</p>
+          </div>
+
+          <div class="lesson-block warning">
+            <span class="lesson-pill">避坑教训</span>
+            <p class="lesson-headline">不要用免费用户数自嗨，<br />盯紧付费回本周期。</p>
+          </div>
+
+          <div class="lesson-block action">
+            <span class="lesson-pill">减法动作与成效</span>
+            <div class="impact-grid">
+              <div class="impact-cell">
+                <div class="impact-num cut">3 个</div>
+                <div class="impact-caption">砍掉的低频功能</div>
+              </div>
+              <div class="impact-cell">
+                <div class="impact-num drop">-41%</div>
+                <div class="impact-caption">客服工单下降幅度</div>
+              </div>
+            </div>
+
+            <div class="trend-bar-wrap">
+              <div class="trend-label-row">
+                <span>客服工单变化</span>
+                <span style="color: var(--accent-primary);">下降 41%</span>
+              </div>
+              <svg width="100%" height="26" viewBox="0 0 300 26" role="img" aria-label="客服工单下降 41% 示意条">
+                <rect x="0" y="6" width="300" height="14" rx="7" fill="#e5e2db"></rect>
+                <!-- 剩余 59% 宽度 = 177 -->
+                <rect x="0" y="6" width="177" height="14" rx="7" fill="#1b4d3e"></rect>
+                <!-- 减少 41% 区域 -->
+                <rect x="177" y="6" width="123" height="14" rx="0" fill="rgba(194, 109, 56, 0.25)"></rect>
+                <line x1="177" y1="2" x2="177" y2="24" stroke="#9e3329" stroke-width="2" stroke-dasharray="3 2"></line>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <span>少即是多 · 专注付费核心链路</span>
+          <span>3 / 3</span>
+        </footer>
+      </article>
+
+    </section>
+  </main>
+
+  <script>
+    function setMode(mode) {
+      const grid = document.getElementById('cardsGrid');
+      const btnGrid = document.getElementById('btnGrid');
+      const btnFocus = document.getElementById('btnFocus');
+      if (mode === 'focus') {
+        grid.classList.add('focus-mode');
+        btnFocus.classList.add('active');
+        btnGrid.classList.remove('active');
+      } else {
+        grid.classList.remove('focus-mode');
+        btnGrid.classList.add('active');
+        btnFocus.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>

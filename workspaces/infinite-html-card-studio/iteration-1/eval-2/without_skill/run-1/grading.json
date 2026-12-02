@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 0.4,
+    "passed": 2,
+    "failed": 3,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "Verbatim 原文一字不差完整保留",
+      "passed": true,
+      "evidence": "Found '真正拉开人与人差距的，从来不是你收藏了多少方法论，而是你在遇到模糊问题时，愿不愿意多追问一层底层约束。' in outputs"
+    },
+    {
+      "text": "配置 adaptive 自适应画布与 editorial-paper 主题",
+      "passed": false,
+      "evidence": "Missing required tokens ['data-surface=\"adaptive\"', 'data-theme=\"editorial-paper\"'] in outputs"
+    },
+    {
+      "text": "包含 :root CSS 变量令牌与 Critique Stamp 注释",
+      "passed": false,
+      "evidence": "Missing required tokens ['Critique Stamp'] in outputs"
+    },
+    {
+      "text": "包含 card-canvas 与注册骨架 data-skeleton 属性",
+      "passed": false,
+      "evidence": "Did not match patterns: ['card-canvas', 'data-skeleton=\"L\\\\d+\"']"
+    },
+    {
+      "text": "无违禁紫蓝渐变 (#6366f1 / #a855f7) 或占位符死链",
+      "passed": true,
+      "evidence": "None of forbidden markers ['#6366f1', '#a855f7', 'via.placeholder.com'] appeared in outputs"
+    }
+  ]
+}

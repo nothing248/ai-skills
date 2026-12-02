@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "呈现 Decision 1 至 5 的结构化交互决策网关",
+      "passed": true,
+      "evidence": "Matched all patterns: ['Decision 1', 'Decision 2', 'Decision 3', 'Decision 4', 'Decision 5']"
+    },
+    {
+      "text": "说明核心风格流派预设（含 Dark Ledger / Swiss / Editorial / Neo-Brutalist）",
+      "passed": true,
+      "evidence": "Found all required tokens ['Dark Ledger', 'Swiss', 'Editorial', 'Neo-Brutalist'] in outputs"
+    },
+    {
+      "text": "给出明确的确认回复格式或 directly run default 快捷指令",
+      "passed": true,
+      "evidence": "Found 'directly run default' in outputs"
+    },
+    {
+      "text": "说明元数据开关（With Meta / No Meta）及纯矢量 SVG 与照片区别",
+      "passed": true,
+      "evidence": "Matched all patterns: ['With Meta', '纯净', 'SVG']"
+    },
+    {
+      "text": "遵循网关约束，未在用户确认前直接生成完整 HTML 文档",
+      "passed": true,
+      "evidence": "None of forbidden markers ['<!DOCTYPE html>', '<html lang='] appeared in outputs"
+    }
+  ]
+}

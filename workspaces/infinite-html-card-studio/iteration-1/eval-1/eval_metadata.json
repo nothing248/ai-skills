@@ -1,0 +1,32 @@
+{
+  "eval_id": 1,
+  "eval_name": "direct-default-dark-ledger-html",
+  "prompt": "directly run default（请直接按 1A, 2B, 3A, 4A, 5A 配置生成，不要再反问确认，直接将完整单文件 HTML 保存至指定输出目录的 cards-output.html，并在回复中简要说明保存路径与 Style Lock 坐标；注意严格基于原文数字，不要虚构任何额外统计数据）。\n文案内容：\nQ3 独立产品营收复盘：总收入 42,800 元，其中订阅制占 68%，一次性买断占 32%。核心教训：不要用免费用户数自嗨，盯紧付费回本周期；砍掉 3 个低频功能后，客服工单下降 41%。",
+  "assertions": [
+    {
+      "name": "包含完整 Workbench 控制栏与 dark-ledger / xhs 属性",
+      "type": "contains_all",
+      "value": ["workbench-bar", "data-surface=\"xhs\"", "data-theme=\"dark-ledger\""]
+    },
+    {
+      "name": "声明 :root CSS 令牌系统与 Critique Stamp 质量印章",
+      "type": "contains_all",
+      "value": [":root", "--bg-canvas", "--accent-primary", "Critique Stamp"]
+    },
+    {
+      "name": "多张卡片注册了至少 2 种不同的 data-skeleton 骨架",
+      "type": "min_unique_skeletons",
+      "value": 2
+    },
+    {
+      "name": "忠实保留原文核心真实数字 (42,800 / 68% / 32% / 41%)",
+      "type": "regex_all",
+      "value": ["42,?800", "68%", "32%", "41%"]
+    },
+    {
+      "name": "无违禁紫蓝渐变 (#6366f1 / #a855f7) 或占位符死链",
+      "type": "not_contains_any",
+      "value": ["#6366f1", "#a855f7", "via.placeholder.com"]
+    }
+  ]
+}

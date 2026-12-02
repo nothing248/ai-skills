@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinite HTML Card Studio — Editorial Quote Card</title>
+<!-- Google Fonts: Serif + Sans + Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;600;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Infinite Card Studio · Critique Stamp: P5 H5 E5 S5 R5 V5 */
+  :root {
+    /* Synthesized Style Tokens (Primary: Clean Modern Grid / Base Tokens) */
+    --bg-workbench: #f4f4f5;
+    --bg-canvas: #ffffff;
+    --bg-surface: #fafafa;
+    --bg-callout: rgba(9, 9, 11, 0.04);
+    --text-primary: #09090b;
+    --text-secondary: #27272a;
+    --text-muted: #71717a;
+    --accent-primary: #18181b;
+    --accent-secondary: #e11d48;
+    --border-strong: #09090b;
+    --border-hairline: #e4e4e7;
+    --grid-line: rgba(9, 9, 11, 0.03);
+    --shadow-card: 0 16px 32px rgba(9, 9, 11, 0.05), 0 1px 3px rgba(9, 9, 11, 0.03);
+
+    /* Typography Tokens */
+    --font-display: 'Space Grotesk', 'Noto Sans SC', -apple-system, sans-serif;
+    --font-sans: 'Space Grotesk', 'Noto Sans SC', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    /* Surface Dimensions (Default: Adaptive Long Card 840xAuto) */
+    --card-w: 840px;
+    --card-h: auto;
+    --card-pad: 76px 68px;
+  }
+
+  /* Built-in Theme Presets for Live Workbench Switching */
+  [data-theme="dark-ledger"] {
+    --bg-workbench: #07080a;
+    --bg-canvas: #121316;
+    --bg-surface: #1a1c23;
+    --bg-callout: rgba(212, 175, 55, 0.08);
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #64748b;
+    --accent-primary: #d4af37;
+    --accent-secondary: #e53935;
+    --border-strong: #d4af37;
+    --border-hairline: rgba(212, 175, 55, 0.22);
+    --grid-line: rgba(212, 175, 55, 0.04);
+    --shadow-card: 0 24px 48px rgba(0, 0, 0, 0.75);
+    --font-display: 'Instrument Serif', 'Noto Serif SC', 'Songti SC', serif;
+    --font-sans: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  }
+
+  [data-theme="swiss-klein"] {
+    --bg-workbench: #e4e4e7;
+    --bg-canvas: #ffffff;
+    --bg-surface: #f4f4f5;
+    --bg-callout: rgba(0, 47, 167, 0.06);
+    --text-primary: #09090b;
+    --text-secondary: #27272a;
+    --text-muted: #71717a;
+    --accent-primary: #002fa7;
+    --accent-secondary: #ff4f00;
+    --border-strong: #09090b;
+    --border-hairline: #d4d4d8;
+    --grid-line: rgba(9, 9, 11, 0.04);
+    --shadow-card: 0 16px 36px rgba(9, 9, 11, 0.08);
+    --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    --font-sans: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  }
+
+  [data-theme="editorial-paper"] {
+    --bg-workbench: #dcd7cc;
+    --bg-canvas: #f6f3ec;
+    --bg-surface: #ede8dd;
+    --bg-callout: rgba(185, 56, 41, 0.07);
+    --text-primary: #1c1917;
+    --text-secondary: #44403c;
+    --text-muted: #78716c;
+    --accent-primary: #b93829;
+    --accent-secondary: #1e3a8a;
+    --border-strong: #1c1917;
+    --border-hairline: #d6d0c4;
+    --grid-line: rgba(28, 25, 23, 0.025);
+    --shadow-card: 0 24px 56px rgba(28, 25, 23, 0.11), 0 2px 8px rgba(28, 25, 23, 0.05);
+    --font-display: 'Newsreader', 'Instrument Serif', 'Noto Serif SC', 'Songti SC', serif;
+    --font-sans: 'Newsreader', 'Noto Serif SC', 'Songti SC', serif;
+  }
+
+  [data-theme="neo-brutal"] {
+    --bg-workbench: #18181b;
+    --bg-canvas: #fffbeb;
+    --bg-surface: #fef08a;
+    --bg-callout: #a7f3d0;
+    --text-primary: #000000;
+    --text-secondary: #18181b;
+    --text-muted: #52525b;
+    --accent-primary: #ff4f00;
+    --accent-secondary: #2563eb;
+    --border-strong: #000000;
+    --border-hairline: #000000;
+    --grid-line: rgba(0, 0, 0, 0.06);
+    --shadow-card: 10px 10px 0px #000000;
+    --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    --font-sans: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+  }
+
+  /* Surface Aspect-Ratio Presets */
+  [data-surface="xhs"]      { --card-w: 900px;  --card-h: 1200px; --card-pad: 76px 68px; }
+  [data-surface="poster"]   { --card-w: 1080px; --card-h: 1920px; --card-pad: 108px 84px; }
+  [data-surface="square"]   { --card-w: 1080px; --card-h: 1080px; --card-pad: 76px 76px; }
+  [data-surface="wechat"]   { --card-w: 2100px; --card-h: 900px;  --card-pad: 64px 120px; }
+  [data-surface="twitter"]  { --card-w: 1200px; --card-h: 675px;  --card-pad: 52px 84px; }
+  [data-surface="adaptive"] { --card-w: 840px;  --card-h: auto;   --card-pad: 76px 68px; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-workbench);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    padding: 96px 24px 72px;
+    transition: background-color 0.25s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body.clean-mode {
+    padding: 0;
+  }
+  body.clean-mode .workbench-bar {
+    display: none !important;
+  }
+
+  /* Interactive Workbench Toolbar */
+  .workbench-bar {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: rgba(15, 16, 20, 0.90);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    color: #f8fafc;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    max-width: calc(100vw - 32px);
+  }
+  .workbench-bar select,
+  .workbench-bar button {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .workbench-bar button:hover,
+  .workbench-bar select:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Stage Layout (4A: Scrolling Stack Default) */
+  .card-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+  }
+  .card-stage.grid-view {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  /* Individual Card Canvas (3B No Meta: Vertically Centered Pure Quote) */
+  .card-canvas {
+    width: var(--card-w);
+    height: var(--card-h);
+    min-height: 600px;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 36px 36px;
+    color: var(--text-primary);
+    border: 2px solid var(--border-strong);
+    padding: var(--card-pad);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Editorial Double Hairline Inner Frame */
+  .card-canvas::before {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border: 1px solid var(--border-hairline);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Subtle Warm Paper Vignette */
+  .card-canvas::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 42%, transparent 55%, var(--bg-callout) 100%);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Tactile SVG Paper Noise Overlay (D2) */
+  .paper-noise {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.045;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Corner Registration Brackets (D3) */
+  .corner-mark {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    z-index: 3;
+    color: var(--accent-primary);
+  }
+  .corner-tl { top: 26px; left: 26px; }
+  .corner-tr { top: 26px; right: 26px; transform: rotate(90deg); }
+  .corner-bl { bottom: 26px; left: 26px; transform: rotate(-90deg); }
+  .corner-br { bottom: 26px; right: 26px; transform: rotate(180deg); }
+
+  /* L02: Big Quote Spotlight Inner Composition */
+  .quote-spotlight {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 36px;
+    padding: 28px 16px;
+  }
+
+  /* Top Geometric Quote Glyph + Editorial Double Rule */
+  .quote-crest {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .quote-mark-svg {
+    width: 52px;
+    height: 40px;
+    flex-shrink: 0;
+    color: var(--accent-primary);
+  }
+  .editorial-rule-double {
+    flex: 1;
+    height: 7px;
+    border-top: 1.5px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-hairline);
+    opacity: 0.72;
+  }
+
+  /* Verbatim Quote Copy */
+  .quote-body {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.76;
+    letter-spacing: 0.025em;
+    color: var(--text-primary);
+    text-wrap: pretty;
+    padding: 8px 0 4px;
+  }
+
+  /* Restrained Underline Accent on Core Phrase Without Altering Verbatim Characters */
+  .quote-emphasis {
+    position: relative;
+    display: inline;
+    background-image: linear-gradient(to top, var(--bg-callout) 0%, var(--bg-callout) 34%, transparent 34%);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    border-bottom: 2px solid var(--accent-primary);
+    padding-bottom: 2px;
+  }
+
+  /* Bottom Pure Parametric Vector Geometry: Layering & First-Principles Constraint Axis */
+  .geometry-anchor {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 8px;
+  }
+  .constraint-svg {
+    width: 100%;
+    height: 112px;
+    display: block;
+    color: var(--border-strong);
+  }
+
+  /* Compact Surface Adjustments for Wide/Short Presets */
+  [data-surface="twitter"] .quote-spotlight {
+    gap: 20px;
+    padding: 12px 8px;
+  }
+  [data-surface="twitter"] .quote-body {
+    font-size: 31px;
+    line-height: 1.62;
+  }
+  [data-surface="twitter"] .constraint-svg {
+    height: 76px;
+  }
+
+  [data-surface="wechat"] .quote-spotlight {
+    gap: 24px;
+    padding: 16px 24px;
+  }
+  [data-surface="wechat"] .quote-body {
+    font-size: 40px;
+    line-height: 1.64;
+  }
+  [data-surface="wechat"] .constraint-svg {
+    height: 88px;
+  }
+
+  [data-surface="poster"] .quote-spotlight {
+    gap: 52px;
+  }
+  [data-surface="poster"] .quote-body {
+    font-size: 44px;
+    line-height: 1.80;
+  }
+  [data-surface="poster"] .constraint-svg {
+    height: 140px;
+  }
+
+  /* Responsive Scaling on Narrow Viewports */
+  @media (max-width: 920px) {
+    .card-canvas {
+      width: 100%;
+      max-width: var(--card-w);
+      padding: 48px 32px;
+    }
+    .quote-body {
+      font-size: clamp(24px, 5vw, 34px);
+    }
+  }
+</style>
+</head>
+<body data-surface="adaptive" data-theme="editorial-paper">
+  <!-- Interactive Workbench Control Bar -->
+  <nav class="workbench-bar" aria-label="Card Workbench Controls">
+    <span>SURFACE:</span>
+    <select id="surface-select" onchange="document.body.dataset.surface = this.value">
+      <option value="xhs">小红书 3:4 (900×1200)</option>
+      <option value="poster">海报 9:16 (1080×1920)</option>
+      <option value="square">方图 1:1 (1080×1080)</option>
+      <option value="wechat">公众号 21:9 (2100×900)</option>
+      <option value="twitter">横版 16:9 (1200×675)</option>
+      <option value="adaptive" selected>长卡 Adaptive (840×Auto)</option>
+    </select>
+    <span>STYLE PRESET:</span>
+    <select id="theme-select" onchange="document.body.dataset.theme = this.value">
+      <option value="default">Synthesized Primary (Clean Light)</option>
+      <option value="dark-ledger">Luxury Dark Ledger</option>
+      <option value="swiss-klein">Swiss Klein Blue</option>
+      <option value="editorial-paper" selected>Editorial Warm Paper</option>
+      <option value="neo-brutal">Neo-Brutalist Pop</option>
+    </select>
+    <button type="button" onclick="document.querySelector('.card-stage').classList.toggle('grid-view')">Toggle Grid/Stack</button>
+    <button type="button" onclick="document.body.classList.toggle('clean-mode')">Clean Export Mode (ESC)</button>
+  </nav>
+
+  <!-- 4A: Scrolling Stack -->
+  <main class="card-stage">
+    <article class="card-canvas" id="card-01" data-skeleton="L02">
+      <!-- D2: Tactile SVG Paper Grain -->
+      <svg class="paper-noise" aria-hidden="true">
+        <filter id="paper-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#paper-grain)" />
+      </svg>
+
+      <!-- D3: Editorial Corner Brackets -->
+      <svg class="corner-mark corner-tl" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M1 12V1H12" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      <svg class="corner-mark corner-tr" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M1 12V1H12" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      <svg class="corner-mark corner-bl" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M1 12V1H12" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      <svg class="corner-mark corner-br" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M1 12V1H12" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+
+      <!-- 3B No Meta: Vertically Centered Pure Quote Body -->
+      <section class="quote-spotlight" aria-label="金句正文">
+        <div class="quote-crest" aria-hidden="true">
+          <!-- Oversized Geometric Editorial Quote Mark -->
+          <svg class="quote-mark-svg" viewBox="0 0 56 42" fill="none">
+            <path d="M19.5 4C11.2 8.8 6.5 16.4 6.5 25.5C6.5 32.8 11.1 38 17.6 38C22.9 38 26.8 34.1 26.8 29.1C26.8 24.3 23.2 20.6 18.4 20.6C16.7 20.6 15.1 21.1 13.8 21.9C14.7 15.8 18.4 10.6 24.1 7.2L19.5 4Z" fill="currentColor" />
+            <path d="M44.5 4C36.2 8.8 31.5 16.4 31.5 25.5C31.5 32.8 36.1 38 42.6 38C47.9 38 51.8 34.1 51.8 29.1C51.8 24.3 48.2 20.6 43.4 20.6C41.7 20.6 40.1 21.1 38.8 21.9C39.7 15.8 43.4 10.6 49.1 7.2L44.5 4Z" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span class="editorial-rule-double"></span>
+        </div>
+
+        <blockquote class="quote-body">
+          真正拉开人与人差距的，从来不是你收藏了多少方法论，而是你在遇到模糊问题时，愿不愿意<span class="quote-emphasis">多追问一层底层约束</span>。
+        </blockquote>
+
+        <!-- 5A Pure Parametric Vector Geometry: Stratified Planes & Vertical First-Principles Probe -->
+        <div class="geometry-anchor" aria-hidden="true">
+          <svg class="constraint-svg" viewBox="0 0 640 112" fill="none" preserveAspectRatio="xMidYMid meet">
+            <!-- Top Horizon: Fragmented Surface Methodologies -->
+            <line x1="0" y1="22" x2="244" y2="22" stroke="var(--border-hairline)" stroke-width="1.2" stroke-dasharray="4 6" />
+            <line x1="396" y1="22" x2="640" y2="22" stroke="var(--border-hairline)" stroke-width="1.2" stroke-dasharray="4 6" />
+            <circle cx="132" cy="22" r="3" stroke="var(--text-muted)" stroke-width="1.2" fill="var(--bg-canvas)" />
+            <circle cx="212" cy="22" r="3" stroke="var(--text-muted)" stroke-width="1.2" fill="var(--bg-canvas)" />
+            <circle cx="428" cy="22" r="3" stroke="var(--text-muted)" stroke-width="1.2" fill="var(--bg-canvas)" />
+            <circle cx="508" cy="22" r="3" stroke="var(--text-muted)" stroke-width="1.2" fill="var(--bg-canvas)" />
+
+            <!-- Middle Strata: Ambiguity & Concentric Inquiry Rings -->
+            <line x1="40" y1="54" x2="600" y2="54" stroke="var(--border-hairline)" stroke-width="1.2" />
+            <circle cx="320" cy="54" r="34" stroke="var(--border-hairline)" stroke-width="1.2" stroke-dasharray="3 4" />
+            <circle cx="320" cy="54" r="20" stroke="var(--accent-secondary)" stroke-width="1.2" opacity="0.65" />
+
+            <!-- Bottom Bedrock: Underlying Constraint Plane -->
+            <line x1="0" y1="92" x2="640" y2="92" stroke="var(--border-strong)" stroke-width="1.5" />
+            <line x1="0" y1="98" x2="640" y2="98" stroke="var(--border-hairline)" stroke-width="1" />
+
+            <!-- Vertical Probe Penetrating Down to the Underlying Constraint -->
+            <line x1="320" y1="6" x2="320" y2="92" stroke="var(--accent-primary)" stroke-width="1.75" />
+            <polygon points="320,84 328,92 320,100 312,92" fill="var(--accent-primary)" />
+            <circle cx="320" cy="54" r="4" fill="var(--bg-canvas)" stroke="var(--accent-primary)" stroke-width="1.6" />
+            <line x1="278" y1="22" x2="362" y2="22" stroke="var(--accent-primary)" stroke-width="1.2" />
+          </svg>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script>
+    (function syncWorkbenchControls() {
+      const surfaceSelect = document.getElementById('surface-select');
+      const themeSelect = document.getElementById('theme-select');
+      if (surfaceSelect && document.body.dataset.surface) {
+        surfaceSelect.value = document.body.dataset.surface;
+      }
+      if (themeSelect && document.body.dataset.theme) {
+        themeSelect.value = document.body.dataset.theme;
+      }
+      if (new URLSearchParams(location.search).get('clean') === '1') {
+        document.body.classList.add('clean-mode');
+      }
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') document.body.classList.toggle('clean-mode');
+      });
+    })();
+  </script>
+</body>
+</html>

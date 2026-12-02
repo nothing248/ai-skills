@@ -27,13 +27,15 @@ ai-skills/
 │   ├── idea-to-execution/         # 技能 7: 从想法到落地的全生命周期架构师 (IDEA)
 │   ├── novice-question-architect/ # 技能 8: 新手科学提问架构师 v2.0 (意图驱动与动态路由)
 │   └── steel-auth-persistence/    # 技能 9: Steel 浏览器交互登录与 Profile 持久化助手
+│   └── infinite-html-card-studio/ # 技能 9: 参数化无限风格 HTML 卡片工坊
 └── workspaces/                    # 技能开发与测试工作区（包含运行产物及评测数据）
     ├── agents-init/               # agents-init 评测与开发工作目录
     ├── deconstruct/               # deconstruct 评测与开发工作目录
     ├── deconstruct-interview/     # deconstruct-interview 评测与开发工作目录
     ├── bitwarden-credentials/     # bitwarden-credentials 评测与开发工作目录
     ├── idea-to-execution/         # idea-to-execution 评测与开发工作目录
-    └── novice-question-architect/ # novice-question-architect 评测与开发工作目录
+    ├── novice-question-architect/ # novice-question-architect 评测与开发工作目录
+    └── infinite-html-card-studio/ # infinite-html-card-studio 评测与开发工作目录
 ```
 
 ---
@@ -84,6 +86,11 @@ ai-skills/
 *   **核心功能**：指导 AI 助手使用 Steel CLI 管理云端浏览器交互式扫码登录、30 分钟长超时管理、环境变量代理安全解构及多发布平台凭据持久化抽检。
 *   **内置方法**：自动从 `STEEL_PROXY_URL` 动态解构 `--proxy` 选项（拒绝硬编码明文密码）；配置 `inactivity-timeout=1800000` 防止扫码超时；共享 Live 控制台；显式 Stop 触发凭据刷新至 `hermes` Profile，并提供 B站、微信公众号、抖音和小红书 4 大平台的自动化抽检断言。
 *   **适用场景**：人工扫码或 2FA 登录多平台发布后台，以及验证浏览器 Profile 凭证在 Session 重启后是否依然持久生效时。
+
+### 9. [infinite-html-card-studio](skills/infinite-html-card-studio/README.md) (参数化无限风格 HTML 卡片工坊)
+*   **核心功能**：将文案、笔记、文章或金句转化为可无限演进风格的单文件 HTML 交互工作台卡片（支持小红书 3:4、海报 9:16、方图 1:1、公众号 21:9、X 16:9 与自适应长卡），并支持通过 Playwright 一键导出 `2x` Retina 高清 PNG 套图。
+*   **内置方法**：采用“文案语义映射 + 五维正交风格合成引擎（10 美学流派 × 5 色彩策略 × 12 注册骨架 × 5 纹理装饰 × 字体密度）”，锁死 `:root` CSS Token 系统与反 AI Slop 门禁（禁用紫蓝渐变与破损外链、相邻卡片零重复骨架），附带 Step 0 交互决策网关与双模式文案处理（结构化切片 / Verbatim 原文保真）。
+*   **适用场景**：将技术笔记、财务复盘或金句快速转化为小红书图文套图、社交分享卡、知识海报并批量导图时。
 
 ---
 
