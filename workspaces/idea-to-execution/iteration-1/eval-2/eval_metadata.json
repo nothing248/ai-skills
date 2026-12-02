@@ -1,0 +1,32 @@
+{
+  "eval_id": 2,
+  "eval_name": "architecture-and-execution-plan",
+  "prompt": "我决定用 2 周业余时间做一个极简独立开发者收支记账 SaaS 的 MVP，请帮我拆解系统架构与核心模块、梳理数据流转、排查最可能让我半途而废的致命风险与 Plan B，并规划可落地到每天的敏捷执行节奏。",
+  "assertions": [
+    {
+      "name": "覆盖 Phase 5 核心模块与数据流 (Core Modules & Data Flow)",
+      "type": "regex",
+      "value": "(Core Modules|核心模块).*(Data Flow|数据.*流)"
+    },
+    {
+      "name": "包含致命崩盘点 (SPOF) 与应急预案 (Plan B)",
+      "type": "regex",
+      "value": "(SPOF|Single Point of Failure|致命崩盘).*(Plan B|应急预案|Mitigation)"
+    },
+    {
+      "name": "覆盖 Phase 6 时间承诺与 <30 分钟原子每日任务",
+      "type": "regex",
+      "value": "(Time Commitment|时间承诺|时间块).*(Atomic|原子|<\\s*30|30\\s*分钟)"
+    },
+    {
+      "name": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "type": "regex",
+      "value": "(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)"
+    },
+    {
+      "name": "包含独立开发者记账 SaaS 领域的具体示例",
+      "type": "regex",
+      "value": "(Example|示例|举例).*(记账|收支|SaaS|独立开发者|Stripe|账单)"
+    }
+  ]
+}

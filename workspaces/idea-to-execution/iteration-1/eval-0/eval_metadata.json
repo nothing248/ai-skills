@@ -1,0 +1,32 @@
+{
+  "eval_id": 0,
+  "eval_name": "raw-idea-interactive-start",
+  "prompt": "我想做一个帮程序员自动整理微信群和收藏夹里技术文章的 AI 助手，不过现在只有一个模糊的灵感，还没想清楚值不值得做、该怎么做，帮我一步步推敲一下。",
+  "assertions": [
+    {
+      "name": "聚焦 Phase 1 痛点验证或替代方案切入",
+      "type": "regex",
+      "value": "(Phase 1|痛点真伪|Problem Validation|现有替代方案|Workaround)"
+    },
+    {
+      "name": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "type": "regex",
+      "value": "(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)"
+    },
+    {
+      "name": "包含基于用户领域的具体示例 (Real-World Example)",
+      "type": "regex",
+      "value": "(Example|示例|举例).*(微信|收藏夹|文章|程序员)"
+    },
+    {
+      "name": "引导产出具体可量化验证或交付物 (如 3 条用户原话/价值主张模板/MVP 清单)",
+      "type": "regex",
+      "value": "(3\\s*条|3-5|For \\[|MoSCoW|用户原话|quotes|1-2\\s*周|10\\s*秒)"
+    },
+    {
+      "name": "保持交互克制，未一次倾倒后期阶段 (Phase 6/7) 的全部问题",
+      "type": "not_contains_any",
+      "value": ["7.3", "7.4", "Asset Capitalization", "Methodological Extraction"]
+    }
+  ]
+}

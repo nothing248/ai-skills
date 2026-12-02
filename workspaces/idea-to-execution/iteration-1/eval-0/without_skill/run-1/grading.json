@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 0.2,
+    "passed": 1,
+    "failed": 4,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "聚焦 Phase 1 痛点验证或替代方案切入",
+      "passed": false,
+      "evidence": "Did not match regex '(Phase 1|痛点真伪|Problem Validation|现有替代方案|Workaround)'"
+    },
+    {
+      "text": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "passed": false,
+      "evidence": "Did not match regex '(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)'"
+    },
+    {
+      "text": "包含基于用户领域的具体示例 (Real-World Example)",
+      "passed": false,
+      "evidence": "Did not match regex '(Example|示例|举例).*(微信|收藏夹|文章|程序员)'"
+    },
+    {
+      "text": "引导产出具体可量化验证或交付物 (如 3 条用户原话/价值主张模板/MVP 清单)",
+      "passed": false,
+      "evidence": "Did not match regex '(3\\s*条|3-5|For \\[|MoSCoW|用户原话|quotes|1-2\\s*周|10\\s*秒)'"
+    },
+    {
+      "text": "保持交互克制，未一次倾倒后期阶段 (Phase 6/7) 的全部问题",
+      "passed": true,
+      "evidence": "None of forbidden markers ['7.3', '7.4', 'Asset Capitalization', 'Methodological Extraction'] appeared in response"
+    }
+  ]
+}

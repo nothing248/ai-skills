@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "覆盖 Phase 3 竞品生态与差异化切入点 (Wedge)",
+      "passed": true,
+      "evidence": "Matched regex '(Phase 3|生态位|Ecosystem Niche|Wedge|差异化切入点)' -> 'Phase 3'"
+    },
+    {
+      "text": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)' -> ''"
+    },
+    {
+      "text": "包含前人失败教训与核心归因红线 (Post-Mortems & Red Line)",
+      "passed": true,
+      "evidence": "Matched regex '(Post-Mortem|失败教训|失败核心归因|红线|red line|Why .* failed)' -> '失败核心归因'"
+    },
+    {
+      "text": "包含差异化对比矩阵 (Differentiation Matrix)",
+      "passed": true,
+      "evidence": "Matched regex '(Differentiation Matrix|差异化.*矩阵|对比矩阵|\\|.*Obsidian.*\\|)' -> '差异化切入点）**，每项均严格按照 **5 维结构（意义 / 输入 / 输出 / 执行方法 / 评估标准）+ 领域实战示例 + 可落地产物** 展开。  ---  ## 1. 原子问题 3.2：生态位分析（Ecosystem Niche） '"
+    },
+    {
+      "text": "包含基于本地 RAG 领域的真实具体示例",
+      "passed": true,
+      "evidence": "Matched regex '(Example|示例|举例).*(RAG|Obsidian|AnythingLLM|Dify|知识库)' -> '示例 + 可落地产物** 展开。  ---  ## 1. 原子问题 3.2：生态位分析（Ecosystem Niche）  - **意义（Meaning）**：看清头部竞品的真实生存策略、资源边界与服务对象，避免在已经充分竞争的“通用文档聊'"
+    }
+  ]
+}

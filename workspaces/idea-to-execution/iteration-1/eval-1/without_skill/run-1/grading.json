@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 0.4,
+    "passed": 2,
+    "failed": 3,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "覆盖 Phase 3 竞品生态与差异化切入点 (Wedge)",
+      "passed": true,
+      "evidence": "Matched regex '(Phase 3|生态位|Ecosystem Niche|Wedge|差异化切入点)' -> 'Wedge'"
+    },
+    {
+      "text": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "passed": false,
+      "evidence": "Did not match regex '(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)'"
+    },
+    {
+      "text": "包含前人失败教训与核心归因红线 (Post-Mortems & Red Line)",
+      "passed": false,
+      "evidence": "Did not match regex '(Post-Mortem|失败教训|失败核心归因|红线|red line|Why .* failed)'"
+    },
+    {
+      "text": "包含差异化对比矩阵 (Differentiation Matrix)",
+      "passed": true,
+      "evidence": "Matched regex '(Differentiation Matrix|差异化.*矩阵|对比矩阵|\\|.*Obsidian.*\\|)' -> '差异化突围（Wedge）策略  在当前的 AI 开源生态中，“把文档切片（Chunking）→ 向量化（Embedding）→ 检索问答（Chat with Docs）”的基础链路已经被彻底**商品化（Commoditized）**。如果仅'"
+    },
+    {
+      "text": "包含基于本地 RAG 领域的真实具体示例",
+      "passed": false,
+      "evidence": "Did not match regex '(Example|示例|举例).*(RAG|Obsidian|AnythingLLM|Dify|知识库)'"
+    }
+  ]
+}

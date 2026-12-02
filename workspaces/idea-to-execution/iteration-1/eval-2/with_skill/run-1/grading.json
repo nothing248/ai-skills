@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 0.8,
+    "passed": 4,
+    "failed": 1,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "覆盖 Phase 5 核心模块与数据流 (Core Modules & Data Flow)",
+      "passed": true,
+      "evidence": "Matched regex '(Core Modules|核心模块).*(Data Flow|数据.*流)' -> 'Core Modules（核心模块拆解）  - **意义 (Meaning)**：将“做一个 SaaS”的宏大目标拆解为边界清晰、内聚可控的工程块，避免单兵开发时前后端逻辑绞杀导致无法维护。 - **输入 (Input)**：2 周工时上限'"
+    },
+    {
+      "text": "包含致命崩盘点 (SPOF) 与应急预案 (Plan B)",
+      "passed": true,
+      "evidence": "Matched regex '(SPOF|Single Point of Failure|致命崩盘).*(Plan B|应急预案|Mitigation)' -> 'Single Point of Failure（致命崩盘点 / SPOF）  - **意义 (Meaning)**：建立“防烂尾”免疫意识。业余项目 90% 不是死于服务器宕机，而是死于开发者主观崩溃与现实失血。 - **输入 (Input'"
+    },
+    {
+      "text": "覆盖 Phase 6 时间承诺与 <30 分钟原子每日任务",
+      "passed": true,
+      "evidence": "Matched regex '(Time Commitment|时间承诺|时间块).*(Atomic|原子|<\\s*30|30\\s*分钟)' -> 'Time Commitment（深度工作时间承诺）  - **意义 (Meaning)**：把“我想用 2 周做出来”的愿望，转化为日历上被锁死的物理时间块，对抗下班后的惰性与临时事务侵占。 - **输入 (Input)**：2 周（14 '"
+    },
+    {
+      "text": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "passed": true,
+      "evidence": "Matched regex '(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)' -> ''"
+    },
+    {
+      "text": "包含独立开发者记账 SaaS 领域的具体示例",
+      "passed": false,
+      "evidence": "Did not match regex '(Example|示例|举例).*(记账|收支|SaaS|独立开发者|Stripe|账单)'"
+    }
+  ]
+}

@@ -23,12 +23,14 @@ ai-skills/
 │   ├── notes-optimize/            # 技能 3: Obsidian & RAG 笔记优化专家
 │   ├── deconstruct/               # 技能 4: 信息解构与脱水阅读器
 │   ├── deconstruct-interview/     # 技能 5: 面试问题解构器
-│   └── bitwarden-credentials/     # 技能 6: Bitwarden 安全凭据检索与防泄露助手
+│   ├── bitwarden-credentials/     # 技能 6: Bitwarden 安全凭据检索与防泄露助手
+│   └── idea-to-execution/         # 技能 7: 从想法到落地的全生命周期架构师 (IDEA)
 └── workspaces/                    # 技能开发与测试工作区（包含运行产物及评测数据）
     ├── agents-init/               # agents-init 评测与开发工作目录
     ├── deconstruct/               # deconstruct 评测与开发工作目录
     ├── deconstruct-interview/     # deconstruct-interview 评测与开发工作目录
-    └── bitwarden-credentials/     # bitwarden-credentials 评测与开发工作目录
+    ├── bitwarden-credentials/     # bitwarden-credentials 评测与开发工作目录
+    └── idea-to-execution/         # idea-to-execution 评测与开发工作目录
 ```
 
 ---
@@ -64,6 +66,11 @@ ai-skills/
 *   **核心功能**：基于 Bitwarden CLI (`bw`) 实现自动化会话处理、非敏感元数据检索及零泄露凭据注入，确保 API Key、密码和 Token 绝不暴露到终端日志或大模型对话上下文中。
 *   **内置方法**：自动检测 `$HOME/.config/bitwarden/password.txt` 静默解锁、通过 `jq` 仅检索非敏感元数据（`id`/`name`/`username`/字段名）、采用子 Shell 环境变量注入或 `--password-stdin` 管道传密，并提供清晰的锁定/未登录升级协议。
 *   **适用场景**：AI 助手需要获取内部 API Token、登录私有 Docker/NPM 仓库、读取数据库凭据或编写 CI/CD 安全取密脚本时。
+
+### 7. [idea-to-execution](skills/idea-to-execution/README.md) (IDEA 灵感落地全生命周期架构师)
+*   **核心功能**：通过系统化的 7 阶段 33 项原子自问矩阵（灵感萌芽、市场可行性、竞品对标、战略 ROI、架构防崩盘、敏捷节奏、复盘演进），将模糊灵感打磨为可验证、可落地的项目蓝图。
+*   **内置方法**：坚持“不一次倾倒全部问题”的交互引导节奏，围绕**意义、输入、产出、实施方法、评估标准 + 领域实战示例**五维结构输出切实交付物（痛点原话表、生态位与 Wedge 矩阵、数据流与 SPOF Plan B、`<30 分钟` 每日任务）。
+*   **适用场景**：从零评估新产品点子真伪、寻找红海竞品差异化切入点（Wedge）、拆解 MVP 系统架构防烂尾，或规划每日敏捷执行节奏时。
 
 ---
 

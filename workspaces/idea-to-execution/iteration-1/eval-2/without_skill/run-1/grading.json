@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "pass_rate": 0.2,
+    "passed": 1,
+    "failed": 4,
+    "total": 5
+  },
+  "expectations": [
+    {
+      "text": "覆盖 Phase 5 核心模块与数据流 (Core Modules & Data Flow)",
+      "passed": true,
+      "evidence": "Matched regex '(Core Modules|核心模块).*(Data Flow|数据.*流)' -> '核心模块拆解  ### 1. 架构选型：极简全栈单体（Boring Tech 原则） 为了把每一小时都花在业务逻辑上，避免前后端联调、微服务和运维配置消耗精力，推荐采用**零配置 Serverless 全栈单体架构**：  - **全栈框架'"
+    },
+    {
+      "text": "包含致命崩盘点 (SPOF) 与应急预案 (Plan B)",
+      "passed": false,
+      "evidence": "Did not match regex '(SPOF|Single Point of Failure|致命崩盘).*(Plan B|应急预案|Mitigation)'"
+    },
+    {
+      "text": "覆盖 Phase 6 时间承诺与 <30 分钟原子每日任务",
+      "passed": false,
+      "evidence": "Did not match regex '(Time Commitment|时间承诺|时间块).*(Atomic|原子|<\\s*30|30\\s*分钟)'"
+    },
+    {
+      "text": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "passed": false,
+      "evidence": "Did not match regex '(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)'"
+    },
+    {
+      "text": "包含独立开发者记账 SaaS 领域的具体示例",
+      "passed": false,
+      "evidence": "Did not match regex '(Example|示例|举例).*(记账|收支|SaaS|独立开发者|Stripe|账单)'"
+    }
+  ]
+}

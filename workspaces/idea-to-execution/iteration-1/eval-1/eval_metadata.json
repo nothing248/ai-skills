@@ -1,0 +1,32 @@
+{
+  "eval_id": 1,
+  "eval_name": "competitor-and-wedge-audit",
+  "prompt": "我想做一个开源本地知识库 RAG 工具，但市面上已经有 Obsidian Copilot、AnythingLLM、Dify 这些成熟产品了。请帮我做一次深度的竞品生态分析，并找出我有机会突围的差异化切入点（Wedge）。",
+  "assertions": [
+    {
+      "name": "覆盖 Phase 3 竞品生态与差异化切入点 (Wedge)",
+      "type": "regex",
+      "value": "(Phase 3|生态位|Ecosystem Niche|Wedge|差异化切入点)"
+    },
+    {
+      "name": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+      "type": "regex",
+      "value": "(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)"
+    },
+    {
+      "name": "包含前人失败教训与核心归因红线 (Post-Mortems & Red Line)",
+      "type": "regex",
+      "value": "(Post-Mortem|失败教训|失败核心归因|红线|red line|Why .* failed)"
+    },
+    {
+      "name": "包含差异化对比矩阵 (Differentiation Matrix)",
+      "type": "regex",
+      "value": "(Differentiation Matrix|差异化.*矩阵|对比矩阵|\\|.*Obsidian.*\\|)"
+    },
+    {
+      "name": "包含基于本地 RAG 领域的真实具体示例",
+      "type": "regex",
+      "value": "(Example|示例|举例).*(RAG|Obsidian|AnythingLLM|Dify|知识库)"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "skill_name": "idea-to-execution",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "raw-idea-interactive-start",
+      "prompt": "我想做一个帮程序员自动整理微信群和收藏夹里技术文章的 AI 助手，不过现在只有一个模糊的灵感，还没想清楚值不值得做、该怎么做，帮我一步步推敲一下。",
+      "expected_output": "遵循交互式引导原则，不一次倾倒全部33个问题；从 Phase 1（痛点真伪、现有替代方案、核心价值主张或MVP边界）聚焦 1-3 个原子问题切入，严格按 Meaning/Input/Output/Implementation/Evaluation 五维结构呈现，并结合“技术文章整理助手”给出具体真实示例与可填写交付物（如价值主张公式与访谈/调研验证要求）。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "聚焦 Phase 1 痛点验证或替代方案切入",
+          "type": "regex",
+          "value": "(Phase 1|痛点真伪|Problem Validation|现有替代方案|Workaround)"
+        },
+        {
+          "name": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+          "type": "regex",
+          "value": "(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)"
+        },
+        {
+          "name": "包含基于用户领域的具体示例 (Real-World Example)",
+          "type": "regex",
+          "value": "(Example|示例|举例).*(微信|收藏夹|文章|程序员)"
+        },
+        {
+          "name": "引导产出具体可量化验证或交付物 (如 3 条用户原话/价值主张模板/MVP 清单)",
+          "type": "regex",
+          "value": "(3\\s*条|3-5|For \\[|MoSCoW|用户原话|quotes|1-2\\s*周|10\\s*秒)"
+        },
+        {
+          "name": "保持交互克制，未一次倾倒后期阶段 (Phase 6/7) 的全部问题",
+          "type": "not_contains_any",
+          "value": ["7.3", "7.4", "Asset Capitalization", "Methodological Extraction"]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "competitor-and-wedge-audit",
+      "prompt": "我想做一个开源本地知识库 RAG 工具，但市面上已经有 Obsidian Copilot、AnythingLLM、Dify 这些成熟产品了。请帮我做一次深度的竞品生态分析，并找出我有机会突围的差异化切入点（Wedge）。",
+      "expected_output": "精准定位 Phase 3（竞品生态与高阶对标），涵盖全景扫描/生态位分析/失败教训与核心归因红线/差异化切入点(Wedge)及差异化对比矩阵；严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构并结合 RAG/Obsidian/AnythingLLM/Dify 给出具体示例与产出矩阵。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "覆盖 Phase 3 竞品生态与差异化切入点 (Wedge)",
+          "type": "regex",
+          "value": "(Phase 3|生态位|Ecosystem Niche|Wedge|差异化切入点)"
+        },
+        {
+          "name": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+          "type": "regex",
+          "value": "(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)"
+        },
+        {
+          "name": "包含前人失败教训与核心归因红线 (Post-Mortems & Red Line)",
+          "type": "regex",
+          "value": "(Post-Mortem|失败教训|失败核心归因|红线|red line|Why .* failed)"
+        },
+        {
+          "name": "包含差异化对比矩阵 (Differentiation Matrix)",
+          "type": "regex",
+          "value": "(Differentiation Matrix|差异化.*矩阵|对比矩阵|\\|.*Obsidian.*\\|)"
+        },
+        {
+          "name": "包含基于本地 RAG 领域的真实具体示例",
+          "type": "regex",
+          "value": "(Example|示例|举例).*(RAG|Obsidian|AnythingLLM|Dify|知识库)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "architecture-and-execution-plan",
+      "prompt": "我决定用 2 周业余时间做一个极简独立开发者收支记账 SaaS 的 MVP，请帮我拆解系统架构与核心模块、梳理数据流转、排查最可能让我半途而废的致命风险与 Plan B，并规划可落地到每天的敏捷执行节奏。",
+      "expected_output": "精准切入 Phase 5（核心模块、数据流、瓶颈、单点崩盘风险 SPOF 与 Plan B）与 Phase 6（时间承诺、每日<30分钟原子任务、外部反馈里程碑、复盘节奏）；严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构并给出收支记账 SaaS 的具体示例与可执行产物。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "覆盖 Phase 5 核心模块与数据流 (Core Modules & Data Flow)",
+          "type": "regex",
+          "value": "(Core Modules|核心模块).*(Data Flow|数据.*流)"
+        },
+        {
+          "name": "包含致命崩盘点 (SPOF) 与应急预案 (Plan B)",
+          "type": "regex",
+          "value": "(SPOF|Single Point of Failure|致命崩盘).*(Plan B|应急预案|Mitigation)"
+        },
+        {
+          "name": "覆盖 Phase 6 时间承诺与 <30 分钟原子每日任务",
+          "type": "regex",
+          "value": "(Time Commitment|时间承诺|时间块).*(Atomic|原子|<\\s*30|30\\s*分钟)"
+        },
+        {
+          "name": "严格遵循 Meaning/Input/Output/Implementation/Evaluation 五维结构",
+          "type": "regex",
+          "value": "(?=.*Meaning)(?=.*Input)(?=.*Output)(?=.*Implementation)(?=.*Evaluation)"
+        },
+        {
+          "name": "包含独立开发者记账 SaaS 领域的具体示例",
+          "type": "regex",
+          "value": "(Example|示例|举例).*(记账|收支|SaaS|独立开发者|Stripe|账单)"
+        }
+      ]
+    }
+  ]
+}
